@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ESP Control</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div class="grid" aria-hidden="true"></div>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" class="ic" style="stroke:#fff" aria-hidden="true"><path d="M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"/></svg></div>
+      <div><div class="t d">ESP Control</div><div class="s">Remote for ESP32</div></div>
+    </div>
+    <div class="hr">
+      <button id="chip" class="chip" type="button" aria-label="Connection"></button>
+      <button id="gear" class="gear" type="button" aria-label="Settings and help"></button>
+    </div>
+  </header>
+  <div class="strip">
+    <div class="tile sig" role="status" aria-label="Signal strength">
+      <span><span class="k" id="sigK">SIGNAL</span><span class="v d"><span id="sigV">-</span> <small id="sigU">dBm</small></span></span>
+      <span class="bars" id="sigBars" aria-hidden="true"><i style="height:7px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:24px"></i></span>
+    </div>
+    <div class="tile lat" role="status" aria-label="Latency">
+      <span><span class="k">LATENCY</span><span class="v d"><span id="latV">-</span> <small>ms</small></span></span>
+      <svg viewBox="0 0 56 24" width="56" height="24" aria-hidden="true"><polyline id="latLine" points="" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <main id="main"></main>
+  <nav id="nav" aria-label="Pages"></nav>
+  <div id="layer"></div>
+  <div id="toast" role="status"></div>
+</div>
+<script src="boards.js"></script>
+<script src="guide.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script src="pages2.js"></script>
+<script src="more.js"></script>
+<script>E.start();</script>
+</body>
+</html>

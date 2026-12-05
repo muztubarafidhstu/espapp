@@ -1,0 +1,112 @@
+name: Arduino library
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["*"]
+    paths-ignore: ["android/**", ".github/workflows/android.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  host-tests:
+    name: Host tests (no board)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh extras/tests/run_tests.sh
+
+  lint:
+    name: Arduino lint (Library Manager rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          library-manager: submit
+          compliance: specification
+
+  compile:
+    name: Compile ${{ matrix.board }} on esp32 core ${{ matrix.core }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["2.0.17", "3.3.13", "latest"]
+        board: [esp32, esp32s3, esp32c3]
+        include:
+          - board: esp32
+            fqbn: esp32:esp32:esp32:PartitionScheme=huge_app
+            # the original ESP32 has Bluetooth Classic, so every example builds
+            sketches: examples
+          - board: esp32s3
+            fqbn: esp32:esp32:esp32s3:PartitionScheme=huge_app
+            # S3 and C3 have no Bluetooth Classic: every example except RcCarBluetooth
+            sketches: |
+              examples/AllInOne
+              examples/DashboardAndSwitches
+              examples/RadarServo
+              examples/RadarStepper360
+              examples/RcCarBLE
+              examples/RcCarWiFi
+              examples/ServoArm
+              examples/StepperControl
+          - board: esp32c3
+            fqbn: esp32:esp32:esp32c3:PartitionScheme=huge_app
+            # the C3 also has too few pins for AllInOne (it stops with a clear #error)
+            sketches: |
+              examples/DashboardAndSwitches
+              examples/RadarServo
+              examples/RadarStepper360
+              examples/RcCarBLE
+              examples/RcCarWiFi
+              examples/ServoArm
+              examples/StepperControl
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the core version
+        id: core
+        run: |
+          {
+            echo "platforms<<END_OF_PLATFORMS"
+            echo "- name: esp32:esp32"
+            echo "  source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+            if [ "${{ matrix.core }}" != "latest" ]; then echo "  version: ${{ matrix.core }}"; fi
+            echo "END_OF_PLATFORMS"
+          } >> "$GITHUB_OUTPUT"
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          platforms: ${{ steps.core.outputs.platforms }}
+          libraries: |
+            - source-path: ./
+            - name: WebSockets
+            - name: ESP32Servo
+          sketch-paths: ${{ matrix.sketches }}
+          enable-warnings-report: true
+          cli-compile-flags: |
+            - --warnings="default"
+
+  zip:
+    name: Library zip for Add .ZIP Library
+    runs-on: ubuntu-latest
+    needs: [host-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build RafidEspApp.zip
+        run: |
+          mkdir -p out/RafidEspApp
+          cp -r library.properties keywords.txt LICENSE README.md src examples extras out/RafidEspApp/
+          cd out && zip -qr RafidEspApp.zip RafidEspApp && unzip -l RafidEspApp.zip | tail -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RafidEspApp-library-zip
+          path: out/RafidEspApp.zip
+      - name: Attach to the release for this tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/RafidEspApp.zip
