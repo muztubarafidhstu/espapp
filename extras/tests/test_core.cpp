@@ -379,19 +379,38 @@ static void testStepperTelemetry() {
 }
 
 static void testPing() {
-  reset();
-  TestLink link; RafidEspApp app; app.onUnknown(onUnknown); app.begin(link);
-  app.handleLine("PING,1234");  CHECK(!link.sent.empty() && link.sent.back() == "PONG,1234");
-  app.handleLine("PING");       CHECK(link.sent.back() == "PONG");
-  CHECK(g_unknown.empty());
-  CHECK(app.commandAgeMs() == 0xFFFFFFFFUL);                     // a ping is not a drive command
-  app.handleLine("PINGX");      CHECK(g_unknown.size() == 1);      // only PING and PING,<id>
+  reset(); TestLink l1; RafidEspApp a; wire(a, l1);
+  l1.sent.clear(); a.handleLine("PING,12345");
+  CHECK(l1.sent.size() == 1 && l1.sent[0] == "PONG,12345");              // answered with the same token
+  CHECK(a.commandAgeMs() > 1000000UL);                                   // a ping is not a command
+  CHECK(g_unknown.empty() && g_drive.empty());
+
+  // pings must not keep the failsafe alive: the car still stops when the drive commands stop
+  reset(); TestLink l2; RafidEspApp b; wire(b, l2);
+  b.setAccel(100); b.setDecel(0);
+  b.handleLine("F,80"); for (int k = 0; k < 120; k++) { g_us += 5000; b.update(); b.handleLine("F,80"); }
+  CHECK(b.driveLeft() == 80);
+  unsigned long t0 = g_us; int pings = 0;
+  while (g_us - t0 < 1500000UL) {
+    g_us += 5000; b.update();
+    if (((g_us - t0) / 5000) % 20 == 0) { b.handleLine("PING,1"); pings++; }      // a ping every 100 ms
+  }
+  CHECK(pings > 10);
+  CHECK(g_timeouts == 1 && b.driveLeft() == 0);
+
+  // a ping does not count as "commands are back" either
+  int r = g_resumes; b.handleLine("PING,2"); CHECK(g_resumes == r);
+  b.handleLine("F,10"); CHECK(g_resumes == r + 1);
+
+  // an over-long token is cut, never overflows
+  reset(); TestLink l3; RafidEspApp c; wire(c, l3);
+  std::string t(58, '7'); std::string line = "PING," + t; l3.sent.clear(); c.handleLine(line.c_str());
+  CHECK(l3.sent.size() == 1 && l3.sent[0].size() <= 39 && l3.sent[0].rfind("PONG,7", 0) == 0);
 }
 
 int main() {
-  testPing();
   testLineQueue(); testStreamLink(); testParser(); testSwitchMap(); testRamp(); testFailsafe(); testUpdateReadsLink();
-  testTelemetry(); testStepperGoto(); testStepperSlowLoop(); testStepperRun(); testStepperSettings(); testStepperTelemetry();
+  testTelemetry(); testStepperGoto(); testStepperSlowLoop(); testStepperRun(); testStepperSettings(); testStepperTelemetry(); testPing();
   printf("%d checks, %d failed\n", g_checks, g_fails);
   return g_fails ? 1 : 0;
 }

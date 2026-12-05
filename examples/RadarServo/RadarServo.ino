@@ -1,20 +1,23 @@
 /*
   Radar sweep with an HC-SR04 ultrasonic sensor on a hobby servo (0..180 degrees).
+  Runs on the ESP32 DevKit, S3 and C3.
 
-  Wiring: servo on GPIO 13, HC-SR04 TRIG on GPIO 12, ECHO on GPIO 33 (use a voltage divider
-  or a 3.3 V sensor on ECHO: the ESP32 pins are not 5 V tolerant).
+  Wiring: servo on SERVO1, HC-SR04 TRIG and ECHO from rafidespapp_pins.h
+  (DevKit: servo 13, TRIG 22, ECHO 34). Put a voltage divider on ECHO or use a 3.3 V sensor:
+  the ESP32 pins are not 5 V tolerant.
   Needs the library "ESP32Servo". Open the Radar page in the app.
+  Link: Bluetooth Classic on the DevKit, BLE on the S3 and C3 (see rafidespapp_auto.h to change it).
 */
 #include <ESP32Servo.h>
 #include <rafidespapp.h>
-#include <rafidespapp_bluetooth.h>
+#include <rafidespapp_auto.h>
 
-RafidEspBluetooth phoneLink("ESP32-RADAR");
+RafidEspAuto phoneLink("ESP32-RADAR");
 RafidEspApp app;
 RafidEspEvery everyStep(40);               // one reading every 40 ms
 Servo servo;
 
-const int TRIG = 12, ECHO = 33, SERVO_PIN = 13;
+const int TRIG = RAFIDESPAPP_PIN_RADAR_TRIG, ECHO = RAFIDESPAPP_PIN_RADAR_ECHO, SERVO_PIN = RAFIDESPAPP_PIN_SERVO1;
 
 int readCm() {
   digitalWrite(TRIG, LOW);  delayMicroseconds(2);

@@ -1,19 +1,20 @@
 /*
-  Full 360 degree radar: an HC-SR04 sensor on a stepper motor.
+  Full 360 degree radar: an HC-SR04 sensor on a stepper motor. Runs on the ESP32 DevKit, S3 and C3.
 
   A hobby servo only turns 180 degrees; a stepper can turn all the way round.
   Use a slip ring, or let the cable wind up and reverse every few turns.
 
-  Wiring: stepper driver STEP 26, DIR 27, EN 14. HC-SR04 TRIG 12, ECHO 33 (3.3 V level).
-  Open the Radar page in the app.
+  Wiring: stepper driver STEP, DIR, EN and HC-SR04 TRIG, ECHO (3.3 V level) from rafidespapp_pins.h
+  (DevKit: STEP 18, DIR 19, EN 21, TRIG 22, ECHO 34). Open the Radar page in the app.
+  Link: Bluetooth Classic on the DevKit, BLE on the S3 and C3 (see rafidespapp_auto.h to change it).
 */
 #include <rafidespapp.h>
-#include <rafidespapp_bluetooth.h>
+#include <rafidespapp_auto.h>
 
-RafidEspBluetooth phoneLink("ESP32-RADAR");
+RafidEspAuto phoneLink("ESP32-RADAR");
 RafidEspApp app;
 
-const int TRIG = 12, ECHO = 33;
+const int TRIG = RAFIDESPAPP_PIN_RADAR_TRIG, ECHO = RAFIDESPAPP_PIN_RADAR_ECHO;
 const int STEP_DEGREES = 5;                  // one reading every 5 degrees
 
 int readCm() {
@@ -27,7 +28,7 @@ int readCm() {
 void setup() {
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);
-  app.stepperBegin(26, 27, 14);
+  app.stepperBegin(RAFIDESPAPP_PIN_STEP, RAFIDESPAPP_PIN_DIR, RAFIDESPAPP_PIN_EN);
   app.stepperConfig(200, 16, 30, 200);       // gentle: 30 rpm
   app.begin(phoneLink);
 }

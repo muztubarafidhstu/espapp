@@ -1,15 +1,16 @@
 /*
-  RC car over Bluetooth Classic (original ESP32 only).
+  RC car over Bluetooth Classic. Original ESP32 only (the 30-pin DevKit).
+  On an ESP32-S3 or C3 use RcCarBLE or RcCarWiFi.
 
-  Wiring: two DC motors on an L298N or TB6612 style driver.
-    Left motor : PWM pin 25, IN1 pin 26, IN2 pin 27
-    Right motor: PWM pin 14, IN1 pin 12, IN2 pin 13
-  Change the numbers to match your wiring.
+  Wiring: two DC motors on an L298N or TB6612 style driver. Pins come from rafidespapp_pins.h
+  (ESP32 DevKit: left PWM 25, IN1 26, IN2 27; right PWM 32, IN1 33, IN2 23). Change them there
+  or in this sketch to match your wiring.
 
-  In the app: open the connection chip, choose Bluetooth, tap "ESP32-CAR".
+  In the app: Settings > Board = ESP32 DevKit, connection chip, Bluetooth Classic, tap "ESP32-CAR".
   Buttons, joystick and the Drive tuning sheet (acceleration, deceleration) all work.
 */
 #include <rafidespapp.h>
+#include <rafidespapp_pins.h>
 #include <rafidespapp_bluetooth.h>
 #include <rafidespapp_motor.h>
 
@@ -24,8 +25,8 @@ void drive(int leftPercent, int rightPercent) {
 }
 
 void setup() {
-  left.begin(25, 26, 27);                  // PWM, IN1, IN2
-  right.begin(14, 12, 13);
+  left.begin(RAFIDESPAPP_PIN_LEFT_PWM, RAFIDESPAPP_PIN_LEFT_IN1, RAFIDESPAPP_PIN_LEFT_IN2);
+  right.begin(RAFIDESPAPP_PIN_RIGHT_PWM, RAFIDESPAPP_PIN_RIGHT_IN1, RAFIDESPAPP_PIN_RIGHT_IN2);
   app.onDrive(drive);
   app.begin(phoneLink);
 }

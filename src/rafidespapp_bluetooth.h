@@ -7,6 +7,10 @@
       RafidEspBluetooth phoneLink("ESP32-CAR");     // the name the app shows in its device list
 */
 #pragma once
+#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6) || \
+    defined(CONFIG_IDF_TARGET_ESP32H2) || defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32P4)
+#error "Bluetooth Classic exists only on the original ESP32 (30-pin DevKit). On this board include rafidespapp_ble.h or rafidespapp_wifi.h, or rafidespapp_auto.h to pick the right one."
+#endif
 #include <BluetoothSerial.h>
 #include "rafidespapp_link.h"
 

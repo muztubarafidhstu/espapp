@@ -92,12 +92,12 @@ void RafidEspApp::handleLine(const char* line) {
   s[n] = 0;
   if (n < 2) return;
 
-  // PING,<id> from the app's latency tile: answer at once with PONG,<id>.
-  // It is not a drive command, so it does not feed the failsafe.
-  if (strncmp(s, "PING", 4) == 0 && (s[4] == 0 || s[4] == ',')) {
-    char r[RafidEspLineQueue::LEN + 2];
-    snprintf(r, sizeof(r), "PONG%s", s + 4);
-    sendLine(r);
+  // Latency probe from the app: PING,<token> is answered with PONG,<token>. It is not a drive command,
+  // so it must not reset the failsafe timer (an idle app keeps pinging while the car is stopped).
+  if (strncmp(s, "PING,", 5) == 0) {
+    char b[40];
+    snprintf(b, sizeof(b), "PONG,%s", s + 5);
+    sendLine(b);
     return;
   }
 
