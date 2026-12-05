@@ -236,7 +236,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
   <div style="display:flex;align-items:flex-end;justify-content:space-between">
     <div>
       <h1 class="d" style="margin:0;font-size:26px;line-height:1;font-weight:700">Live Dashboard</h1>
-      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#a3e635">Virtual pins · demo data</div>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#a3e635">Virtual pins · live from the ESP</div>
     </div>
     <button type="button" onClick="{{ dashToggle }}" aria-pressed="{{ dashEdit }}" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:14px;background:{{ dashEditBg }};border:1px solid rgba(163,230,53,0.55);color:{{ dashEditColor }};font-weight:700;font-size:13px">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg>
@@ -833,11 +833,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-top:14px">
-      <a href="https://wa.me/8801717619164?text=Hello%20Rafid" target="_blank" rel="noopener noreferrer" aria-label="Chat with Rafid on WhatsApp" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);color:#04101f;font-weight:700;font-size:15px;text-decoration:none">
+      <a href="https://wa.me/8801717619164?text=Hello%20Rafid" onClick="{{ openWhatsApp }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with Rafid on WhatsApp" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);color:#04101f;font-weight:700;font-size:15px;text-decoration:none">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3L3 21zM9 9c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2.2-1.2-1 .9a5 5 0 0 1-2.4-2.4l.9-1L10.1 8 9 9z"></path></svg>
         <span>WhatsApp</span>
       </a>
-      <a href="tel:+8801717619164" aria-label="Call Rafid" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#eef2ff;font-weight:700;font-size:15px;text-decoration:none">
+      <a href="tel:+8801717619164" onClick="{{ openCall }}" aria-label="Call Rafid" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#eef2ff;font-weight:700;font-size:15px;text-decoration:none">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
         <span>Call</span>
       </a>
@@ -846,6 +846,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
 
   <div style="padding:14px;border-radius:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
     <div class="d" style="margin-bottom:12px;font-size:18px;font-weight:700">App settings</div>
+    <div style="margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">YOUR BOARD</div>
+    <div style="display:flex;gap:6px">
+      <sc-for list="{{ boardChips }}" as="c" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;min-width:0;height:44px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:13px">{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <div style="margin:6px 0 14px;font-size:12px;line-height:1.4;color:#9aa8d0">{{ boardText }}</div>
     <div style="margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">SEND RATE</div>
     <div style="display:flex;gap:6px">
       <sc-for list="{{ rateChips }}" as="c" hint-placeholder-count="3">
@@ -904,7 +911,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
     </div>
   </div>
 
-  <div style="padding:6px 4px;font-size:12px;line-height:1.5;color:#7f8bb5">ESP Control · preview build · made by Rafid</div>
+  <div style="padding:6px 4px;font-size:12px;line-height:1.5;color:#7f8bb5">ESP Control {{ appVersion }} · library RafidEspApp 1.0.0 · made by Rafid</div>
 </div>
 </sc-if>
 
@@ -1003,30 +1010,35 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
 <sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:30">
   <button type="button" aria-label="Close connection settings" onClick="{{ closeSheet }}" style="position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%;background:rgba(3,6,20,0.66)"></button>
-  <div style="position:absolute;left:12px;right:12px;bottom:12px;padding:18px;border-radius:28px;background:linear-gradient(180deg,#171e47,#0d1232);border:1px solid rgba(255,255,255,0.16);box-shadow:0 20px 50px rgba(0,0,0,0.6)">
+  <div class="sc" style="position:absolute;left:12px;right:12px;bottom:12px;max-height:calc(100% - 24px);overflow-y:auto;padding:18px;border-radius:28px;background:linear-gradient(180deg,#171e47,#0d1232);border:1px solid rgba(255,255,255,0.16);box-shadow:0 20px 50px rgba(0,0,0,0.6)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div>
+      <div style="min-width:0">
         <div class="d" style="font-size:20px;font-weight:700">Connect to ESP</div>
-        <div style="margin-top:2px;font-size:12px;color:#9aa8d0">Sample devices for this preview</div>
+        <div style="margin-top:2px;font-size:12px;color:#9aa8d0">{{ sheetSub }}</div>
       </div>
-      <button type="button" aria-label="Close" onClick="{{ closeSheet }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center">
+      <button type="button" aria-label="Close" onClick="{{ closeSheet }}" style="flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
-    <div style="display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,0.07);margin-bottom:14px">
-      <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="2">
-        <button type="button" aria-pressed="{{ sg.on }}" onClick="{{ sg.click }}" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;background:{{ sg.bg }};color:{{ sg.color }};font-weight:700;font-size:14px">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ sg.icon }}"></path></svg>
-          <span>{{ sg.label }}</span>
+    <div style="display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,0.07);margin-bottom:12px">
+      <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ sg.on }}" onClick="{{ sg.click }}" style="flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:{{ sg.bg }};color:{{ sg.color }};font-weight:700;font-size:13px">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ sg.icon }}"></path></svg>
+          <span style="white-space:nowrap">{{ sg.label }}</span>
         </button>
       </sc-for>
     </div>
+    <div style="margin:0 2px 10px;font-size:12px;line-height:1.4;color:#c4cdf0">{{ sheetHelp }}</div>
+    <sc-if value="{{ sheetWarn }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:10px;padding:10px 12px;border-radius:14px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.5);font-size:12px;line-height:1.4;color:#fde68a">{{ sheetWarnText }}</div>
+    </sc-if>
     <div style="display:flex;flex-direction:column;gap:8px">
       <sc-for list="{{ devRows }}" as="dv" hint-placeholder-count="3">
-        <button type="button" onClick="{{ dv.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px;text-align:left;background:{{ dv.bg }};border:1px solid {{ dv.border }}">
+        <div style="display:flex;align-items:stretch;gap:6px">
+        <button type="button" onClick="{{ dv.pick }}" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px;text-align:left;background:{{ dv.bg }};border:1px solid {{ dv.border }}">
           <span style="min-width:0">
-            <span style="display:block;font-size:15px;font-weight:600;color:#ffffff">{{ dv.name }}</span>
-            <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">{{ dv.detail }}</span>
+            <span style="display:block;font-size:15px;font-weight:600;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ dv.name }}</span>
+            <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ dv.detail }}</span>
           </span>
           <span style="flex:none;display:flex;align-items:center;gap:10px">
             <span style="font-size:12px;font-weight:600;color:{{ dv.statusColor }}">{{ dv.status }}</span>
@@ -1037,9 +1049,32 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
             </span>
           </span>
         </button>
+        <sc-if value="{{ dv.canRemove }}" hint-placeholder-val="{{ false }}">
+          <button type="button" aria-label="{{ dv.removeAria }}" onClick="{{ dv.remove }}" style="flex:none;width:44px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:#ff8a9d;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </sc-if>
+        </div>
       </sc-for>
+      <sc-if value="{{ noDevs }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:14px;border-radius:18px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.18);font-size:13px;line-height:1.4;color:#9aa8d0;text-align:center">{{ noDevsText }}</div>
+      </sc-if>
     </div>
-    <button type="button" onClick="{{ connectClick }}" style="width:100%;height:48px;margin-top:14px;border-radius:16px;background:{{ connectBg }};color:{{ connectColor }};font-weight:700;font-size:15px;letter-spacing:0.04em">{{ connectLabel }}</button>
+    <sc-if value="{{ isWifiMode }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <input class="m" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="ESP address, for example ws://192.168.4.1:81" value="{{ wifiNew }}" onChange="{{ setWifiNew }}" onInput="{{ setWifiNew }}" style="flex:1;min-width:0;height:46px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.7);border:1px solid rgba(255,255,255,0.2);color:#eef2ff;font-size:14px;outline:none">
+        <button type="button" onClick="{{ addWifi }}" style="flex:none;width:76px;height:46px;border-radius:14px;background:rgba(34,211,238,0.16);border:1px solid rgba(34,211,238,0.6);color:#67e8f9;font-weight:700;font-size:14px">Add</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasConnMsg }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin-top:12px;font-size:13px;line-height:1.4;color:{{ connMsgColor }}">{{ connMsg }}</div>
+    </sc-if>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <sc-if value="{{ showScan }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ scanClick }}" style="flex:1;height:48px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#eef2ff;font-weight:700;font-size:15px">{{ scanLabel }}</button>
+      </sc-if>
+      <button type="button" onClick="{{ connectClick }}" style="flex:1.4;min-width:0;height:48px;border-radius:16px;background:{{ connectBg }};color:{{ connectColor }};font-weight:700;font-size:15px;letter-spacing:0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px">{{ connectLabel }}</button>
+    </div>
   </div>
 </div>
 </sc-if>
@@ -1114,16 +1149,228 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offse
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"startTab":{"editor":"enum","default":"buttons","options":["buttons","joystick","dashboard","switches","servo","radar","stepper","settings"],"section":"Screen"},"startGuide":{"editor":"enum","default":"none","options":["none","start","connect","pages","commands","fromesp","library","examples","wiring","safety","trouble","about"],"section":"Screen"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  componentDidMount() { this._tm = setInterval(() => this.tick(), 120); }
-  componentWillUnmount() { clearInterval(this._tm); }
+  componentDidMount() {
+    this._pins = {}; this._rad = []; this._pings = {}; this._lastTx = {}; this._txN = 0; this._rxN = 0; this._rateN = 0; this._rateAt = Date.now();
+    window.espEvent = (ev) => { try { this.onNative(typeof ev === 'string' ? JSON.parse(ev) : ev); } catch (err) { } };
+    window.espBack = () => this.onBack();
+    this.loadPrefs();
+    this._tm = setInterval(() => this.tick(), 120);
+    this.restartSender();
+  }
+  componentWillUnmount() { clearInterval(this._tm); clearTimeout(this._snd); }
+
+  // ---- link to the ESP ------------------------------------------------------------------
+  // In the Android app window.EspNative does Bluetooth Classic, BLE and Wi-Fi. In a browser
+  // only Wi-Fi works, through a plain WebSocket.
+  nat() { return window.EspNative || null; }
+
+  restartSender() {
+    clearTimeout(this._snd);
+    const loop = () => {
+      try { this.sendTick(); } catch (err) { }
+      const rate = (this.state && this.state.setRate) || 10;
+      this._snd = setTimeout(loop, Math.round(1000 / rate));
+    };
+    this._snd = setTimeout(loop, 100);
+  }
+
+  pwr(s) { return Math.min(100, Math.round(s.gear * 20 * (s.boost ? 1.2 : 1))); }
+
+  // repeats held controls at the send rate, and measures latency once a second
+  sendTick() {
+    const s = this.st();
+    if (s.link !== 'up') { return; }
+    if (s.held && s.held !== 'S') { this.tx(s.held + ',' + this.pwr(s)); }
+    else if (s.jActive) { this.tx('J,' + Math.round(s.jx * 100) + ',' + Math.round(s.jy * 100)); }
+    if (s.smMode === 'run' && s.smRun !== 0) { this.tx('ST,RUN,' + (s.smRun * s.smRpm)); }
+    const now = Date.now();
+    if (now - (this._pingAt || 0) >= 1000) {
+      this._pingAt = now;
+      const id = String(now % 100000);
+      this._pings[id] = now;
+      for (const k in this._pings) { if (now - this._pings[k] > 5000) { delete this._pings[k]; } }
+      this.tx('PING,' + id);
+    }
+  }
+
+  tx(line) {
+    const s = this.st();
+    if (s.link !== 'up') { return false; }
+    const out = line + (s.setEol === 'CRLF' ? '\r\n' : '\n');
+    let ok = false;
+    try {
+      const n = this.nat();
+      if (n) { ok = !!n.send(out); }
+      else if (this._ws && this._ws.readyState === 1) { this._ws.send(out); ok = true; }
+    } catch (err) { ok = false; }
+    if (ok) { this._txN++; this._rateN++; if (line.indexOf('PING') !== 0) { this._lastLine = line; } }
+    return ok;
+  }
+
+  // send only when the line differs from the last one sent for this control (sliders fire a lot)
+  txOnce(key, line) {
+    if (this._lastTx[key] === line) { return; }
+    if (this.tx(line)) { this._lastTx[key] = line; }
+  }
+
+  buzz() {
+    const s = this.st();
+    if (!s.setVib) { return; }
+    try { const n = this.nat(); if (n) { n.vibrate(18); } else if (navigator.vibrate) { navigator.vibrate(18); } } catch (err) { }
+  }
+
+  releaseAll() {
+    const s = this.st();
+    if (s.held && s.held !== 'S') { this.tx('S,0'); }
+    if (s.jActive) { this.tx('J,0,0'); }
+    if (s.smMode === 'run' && s.smRun !== 0) { this.tx('ST,STOP'); }
+    this._jd = false;
+    this.setState({ held: '', jActive: false, jx: 0, jy: 0, smRun: 0 });
+  }
+
+  syncAll() {
+    const s = this.st();
+    this._lastTx = {};
+    this.tx('ACC,' + s.acc);
+    this.tx('DEC,' + s.dec);
+    this.tx(this.cfgStr(s));
+    this.tx('ST,EN,' + (s.smEn ? 1 : 0));
+  }
+
+  doScan() {
+    const s = this.st();
+    if (s.mode === 'wifi') { return; }
+    const n = this.nat();
+    if (!n) { this.setState({ connMsg: 'Bluetooth needs the Android app. This browser preview can use Wi-Fi only.', connErr: true }); return; }
+    this.setState({ scanning: true, connMsg: '', connErr: false });
+    try { n.scan(s.mode); } catch (err) { this.setState({ scanning: false }); }
+  }
+
+  doConnect(addr, name) {
+    const s = this.st();
+    if (s.link !== 'down') { this.doDisconnect(true); }
+    this.setState({ link: 'connecting', dev: addr, devName: name, connMsg: 'Connecting to ' + name + '...', connErr: false, scanning: false });
+    const n = this.nat();
+    if (n) { try { n.connect(s.mode, addr, name); } catch (err) { this.setState({ link: 'down', connMsg: String(err), connErr: true }); } return; }
+    if (s.mode !== 'wifi') { this.setState({ link: 'down', connMsg: 'Bluetooth needs the Android app. This browser preview can use Wi-Fi only.', connErr: true }); return; }
+    try {
+      const ws = new WebSocket(addr);
+      this._ws = ws;
+      let buf = '';
+      ws.onopen = () => { if (this._ws === ws) { this.onNative({ t: 'state', state: 'connected', name: name }); } };
+      ws.onmessage = (e) => {
+        if (this._ws !== ws) { return; }
+        buf += String(e.data);
+        const parts = buf.split(/\r?\n|\r/);
+        buf = '';
+        parts.forEach((x) => this.onLine(x));
+      };
+      ws.onerror = () => { };
+      ws.onclose = () => { if (this._ws === ws) { this._ws = null; this.onNative({ t: 'state', state: 'disconnected', msg: 'The ESP closed the connection, or it could not be reached.' }); } };
+    } catch (err) { this.setState({ link: 'down', connMsg: 'Not a valid address: ' + addr, connErr: true }); }
+  }
+
+  doDisconnect(quiet) {
+    this.releaseAll();
+    const n = this.nat();
+    try { if (n) { n.disconnect(); } } catch (err) { }
+    if (this._ws) { const w = this._ws; this._ws = null; try { w.close(); } catch (err) { } }
+    this.setState({ link: 'down', rssi: null, ping: null, connMsg: quiet ? '' : 'Disconnected', connErr: false });
+  }
+
+  onNative(ev) {
+    if (!ev || !ev.t) { return; }
+    const s = this.st();
+    if (ev.t === 'line') { this.onLine(String(ev.s || '')); return; }
+    if (ev.t === 'devices') {
+      const d = Object.assign({}, s.devs); d[ev.mode] = ev.list || [];
+      this.setState({ devs: d, scanning: !!ev.scanning });
+      return;
+    }
+    if (ev.t === 'scan') { this.setState({ scanning: !!ev.on }); if (ev.msg) { this.setState({ connMsg: ev.msg, connErr: !!ev.err }); } return; }
+    if (ev.t === 'msg') { this.setState({ connMsg: ev.msg || '', connErr: !!ev.err }); return; }
+    if (ev.t === 'rssi') { this.setState({ rssi: typeof ev.v === 'number' ? ev.v : null }); return; }
+    if (ev.t === 'state') {
+      if (ev.state === 'connected') {
+        this._pins = {}; this._rad = []; this._pings = {}; this._stpAt = 0;
+        this.setState({ link: 'up', devName: ev.name || s.devName, upSince: Date.now(), connMsg: 'Connected to ' + (ev.name || s.devName), connErr: false, sheet: false, ping: null });
+        setTimeout(() => this.syncAll(), 150);
+        this.buzz();
+      } else if (ev.state === 'connecting') {
+        this.setState({ link: 'connecting', connMsg: ev.msg || 'Connecting...', connErr: false });
+      } else {
+        const was = s.link;
+        this._jd = false;
+        this.setState({ link: 'down', held: '', jActive: false, jx: 0, jy: 0, smRun: 0, rssi: null, ping: null, connMsg: ev.msg || (was === 'up' ? 'Connection lost' : 'Could not connect'), connErr: ev.state === 'failed' || was === 'up' });
+      }
+    }
+  }
+
+  // one line from the ESP
+  onLine(raw) {
+    const line = String(raw).trim();
+    if (!line) { return; }
+    this._rxN++; this._rateN++;
+    let m = /^PONG,(\d+)$/.exec(line);
+    if (m) {
+      const at = this._pings[m[1]];
+      if (at) { delete this._pings[m[1]]; const ms = Date.now() - at; this.setState({ ping: ms, p: this.st().p.slice(1).concat([ms]) }); }
+      return;
+    }
+    m = /^([AD])(\d+)=(-?\d+(?:\.\d+)?)$/.exec(line);
+    if (m) { this._pins[m[1] + m[2]] = parseFloat(m[3]); return; }
+    m = /^STP,(-?\d+(?:\.\d+)?)$/.exec(line);
+    if (m) { this._stp = parseFloat(m[1]); this._stpAt = Date.now(); return; }
+    m = /^RAD,(-?\d+),(-?\d+(?:\.\d+)?)$/.exec(line);
+    if (m) {
+      const a = ((parseInt(m[1], 10) % 360) + 360) % 360;
+      if (this.st().rrun) { this._rad[a] = { d: parseFloat(m[2]), at: Date.now() }; this._radA = a; this._radAt = Date.now(); }
+      return;
+    }
+    this._lastRx = line;
+  }
+
+  onBack() {
+    const s = this.st();
+    if (s.sheet) { this.setState({ sheet: false }); return true; }
+    if (s.tune) { this.setState({ tune: false }); return true; }
+    if (s.dashEdit) { this.setState({ dashEdit: false }); return true; }
+    if (s.swEdit) { this.setState({ swEdit: false }); return true; }
+    if (s.tab === 'settings' && s.guide) { this.setState({ guide: '', copied: '' }); return true; }
+    if (s.tab === 'settings') { this.setState({ tab: s.prevTab && s.prevTab !== 'settings' ? s.prevTab : 'buttons' }); return true; }
+    if (s.tab !== 'buttons') { this.releaseAll(); this.setState({ tab: 'buttons' }); return true; }
+    return false;
+  }
+
+  // ---- saved settings ---------------------------------------------------------------------
+  prefKeys() {
+    return ['mode', 'dev', 'devName', 'wifiList', 'board', 'setRate', 'setEol', 'setVib', 'setAwake', 'acc', 'dec', 'gear',
+      'g', 'dashCount', 'swCfg', 'slCfg', 'swN', 'slN', 'svN', 'smSpr', 'smMicro', 'smRpm', 'smAcc', 'smInv', 'smHold', 'smMove', 'smGoto', 'rrange', 'rrate'];
+  }
+
+  loadPrefs() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem('espcontrol.prefs');
+      if (!raw) { return; }
+      const o = JSON.parse(raw), keep = {};
+      this.prefKeys().forEach((k) => { if (o[k] !== undefined && o[k] !== null) { keep[k] = o[k]; } });
+      this._prefs = raw;
+      this.setState(keep);
+    } catch (err) { }
+  }
+
+  savePrefs() {
+    try {
+      const s = this.st(), o = {};
+      this.prefKeys().forEach((k) => { o[k] = s[k]; });
+      const raw = JSON.stringify(o);
+      if (raw !== this._prefs) { this._prefs = raw; window.localStorage.setItem('espcontrol.prefs', raw); }
+    } catch (err) { }
+  }
 
   seed() {
     const a = [], b = [], p = [];
-    for (let i = 0; i < 40; i++) {
-      a.push(46 + 28 * Math.sin(i / 5) + 6 * Math.sin(i / 2));
-      b.push(38 + 22 * Math.sin(i / 4 + 1) + 5 * Math.cos(i / 3));
-      p.push(24 + 4 * Math.sin(i / 3) + 2 * Math.cos(i / 1.7));
-    }
+    for (let i = 0; i < 40; i++) { a.push(0); b.push(0); p.push(0); }
     return { a: a, b: b, p: p };
   }
 
@@ -1151,7 +1398,7 @@ class Component extends DCLogic {
     const sd = (s.a && s.b && s.p) ? null : this.seed();
     const tab = s.tab || this.props.startTab || 'buttons';
     const t = s.t || 0;
-    const demo = s.demo !== false && t < 45;
+    const demo = false;
     let held = s.held || '';
     let jx = s.jx || 0, jy = s.jy || 0, jActive = !!s.jActive;
     if (demo && !held && !jActive) {
@@ -1160,8 +1407,11 @@ class Component extends DCLogic {
     }
     return {
       tab: tab, t: t, demo: demo, held: held, jx: jx, jy: jy, jActive: jActive,
-      sheet: !!s.sheet, mode: s.mode || 'bt', dev: s.dev || 0, connected: s.connected !== false,
-      gear: s.gear || 3, lights: s.lights !== false, horn: !!s.horn, boost: !!s.boost,
+      sheet: !!s.sheet, mode: s.mode || 'ble', dev: s.dev || '', devName: s.devName || '', link: s.link || 'down', connected: s.link === 'up',
+      devs: s.devs || { ble: [], bt: [], wifi: [] }, scanning: !!s.scanning, connMsg: s.connMsg || '', connErr: !!s.connErr,
+      rssi: typeof s.rssi === 'number' ? s.rssi : null, ping: typeof s.ping === 'number' ? s.ping : null, upSince: s.upSince || 0,
+      wifiList: s.wifiList || ['ws://192.168.4.1:81'], wifiNew: s.wifiNew == null ? 'ws://' : s.wifiNew, board: s.board || 'esp32', prevTab: s.prevTab || 'buttons',
+      gear: s.gear || 3, lights: !!s.lights, horn: !!s.horn, boost: !!s.boost,
       speed: s.speed || 0,
       road: s.road || 0,
       acc: s.acc == null ? 60 : s.acc, dec: s.dec == null ? 50 : s.dec, tune: !!s.tune,
@@ -1173,7 +1423,7 @@ class Component extends DCLogic {
       guide: s.guide == null ? ((this.props.startGuide && this.props.startGuide !== 'none') ? this.props.startGuide : '') : s.guide, copied: s.copied || '', setRate: s.setRate || 10, setEol: s.setEol || 'LF', setVib: s.setVib !== false, setAwake: s.setAwake !== false, prevTab: s.prevTab || 'buttons',
       a: s.a || sd.a, b: s.b || sd.b, p: s.p || sd.p,
       g: s.g || df.g, dashCount: s.dashCount || 4, dashSel: s.dashSel || 0, dashEdit: !!s.dashEdit,
-      sw: s.sw || [true, false, true, true, false, false, true, false], sl: s.sl || [60, 35, 80, 50],
+      sw: s.sw || [false, false, false, false, false, false, false, false], sl: s.sl || [0, 0, 0, 0],
       swCfg: s.swCfg || df.swCfg, slCfg: s.slCfg || df.slCfg,
       swN: s.swN == null ? 6 : s.swN, slN: s.slN == null ? 2 : s.slN, swEdit: !!s.swEdit, swSel: s.swSel || 's0',
       swLog: s.swLog || 'IDLE',
@@ -1211,21 +1461,27 @@ class Component extends DCLogic {
       smv = smv + Math.max(-sam * sdt, Math.min(sam * sdt, vdes - smv));
       const p0 = smp;
       smp = smp + smv * sdt;
+      if (this._stpAt && Date.now() - this._stpAt < 1500) { smp = this._stp; }   // the ESP's real angle
       if (smMode === 'goto') {
         const e0 = smTgt - p0, e1 = smTgt - smp;
         if (Math.abs(e1) < 0.3 || e0 * e1 <= 0) { smp = smTgt; smv = 0; smMode = 'idle'; }
       } else if (smMode === 'run' && s.smRun === 0 && Math.abs(smv) < 0.5) { smv = 0; smMode = 'idle'; }
     }
-    const ping = (s.mode === 'bt' ? 22 : 9) + 3 * (1 + Math.sin(t / 6)) + (s.held || s.jActive ? 2 : 0);
     const shift = (arr, v) => arr.slice(1).concat([v]);
     const ga = this.gaugeOf(s.g[0], t), gb = this.gaugeOf(s.g[1], t);
     this.setState({
       t: t, speed: speed, tgt: target, cdir: cdir, smPos: smp, smVel: smv, smMode: smMode, smTgt: smTgt, mL: this.ramp(s.mL, tl, sa, sd), mR: this.ramp(s.mR, tr, sa, sd),
       road: (s.road + cdir * speed * 0.25 + 260) % 260,
-      a: shift(s.a, ga.fr * 100), b: shift(s.b, gb.fr * 100), p: shift(s.p, ping),
-      ra: (s.ra + (s.rrun ? s.rrate : 0)) % 360
+      a: shift(s.a, ga.fr * 100), b: shift(s.b, gb.fr * 100),
+      ra: (s.rrun && this._radAt) ? (this._radA - 90 + 360) % 360 : s.ra
     });
+    const now = Date.now();
+    if (now - this._rateAt >= 1000) { this._rate = Math.round(this._rateN * 1000 / (now - this._rateAt)); this._rateN = 0; this._rateAt = now; }
+    if (t % 10 === 0) { this.savePrefs(); }
+    if (s.setAwake !== this._awake) { this._awake = s.setAwake; try { const n = this.nat(); if (n) { n.keepAwake(!!s.setAwake); } } catch (err) { } }
   }
+
+  appVersion() { try { const n = this.nat(); return n && n.appVersion ? String(n.appVersion()) : '1.0.0'; } catch (err) { return '1.0.0'; } }
 
   secsOf(v) { return 0.2 + (100 - v) / 100 * 3.8; }
 
@@ -1245,6 +1501,7 @@ class Component extends DCLogic {
   smSet(o) {
     const n = Object.assign({}, this.st(), o);
     this.setState(Object.assign({ demo: false, smLog: this.cfgStr(n) }, o));
+    this.txOnce('cfg', this.cfgStr(n));
   }
 
   num(v, d) { const x = parseFloat(v); return isFinite(x) ? x : d; }
@@ -1261,8 +1518,12 @@ class Component extends DCLogic {
     const mn = this.num(cfg.min, 0);
     let mx = this.num(cfg.max, 100);
     if (mx <= mn) { mx = mn + 1; }
-    const fr = this.pinFrac(cfg.pin, t);
-    return { mn: mn, mx: mx, digital: String(cfg.pin).charAt(0) === 'D', fr: fr, val: mn + fr * (mx - mn) };
+    const id = String(cfg.pin), digital = id.charAt(0) === 'D';
+    const raw = this._pins ? this._pins[id] : undefined;
+    const has = typeof raw === 'number' && isFinite(raw);
+    const val = has ? raw : mn;
+    const fr = digital ? (has && raw >= 0.5 ? 1 : 0) : Math.max(0, Math.min(1, (val - mn) / (mx - mn)));
+    return { mn: mn, mx: mx, digital: digital, fr: fr, val: val, has: has };
   }
 
   rdist(b, t) {
@@ -1376,14 +1637,14 @@ void loop() { app.update(); }`),
         blocks: [
           P(`The app talks to the ESP over one link. The commands are the same on all three, so pick the link your board supports.`),
           K([
-            [`Bluetooth Classic`, `Original ESP32 only (not S3, C3 or C6). ESP side: rafidespapp_bluetooth.h and RafidEspBluetooth link("ESP32-CAR"). App: connection chip, Bluetooth, tap the name. If the app does not list it, pair it in Android Bluetooth settings first.`],
-            [`Bluetooth LE`, `Any ESP32 with BLE. ESP side: rafidespapp_ble.h and RafidEspBLE link("ESP32-CAR"). App: connection chip, Bluetooth (BLE), tap the name.`],
-            [`Wi-Fi`, `Any ESP32. ESP side: rafidespapp_wifi.h and RafidEspWiFi link("ESP32-CAR AP", "12345678"). Join that Wi-Fi network on the phone, then connect to ws://192.168.4.1:81.`]
+            [`Bluetooth Classic`, `Original ESP32 only (not S3, C3 or C6). ESP side: rafidespapp_bluetooth.h and RafidEspBluetooth link("ESP32-CAR"). App: connection chip, Classic, tap the name. Paired devices are listed first; tap Scan to find new ones. Android may ask you to pair (PIN 1234 if it asks).`],
+            [`Bluetooth LE`, `Any ESP32 with BLE. ESP side: rafidespapp_ble.h and RafidEspBLE link("ESP32-CAR"). App: connection chip, BLE, Scan, tap the name. No pairing needed.`],
+            [`Wi-Fi`, `Any ESP32. ESP side: rafidespapp_wifi.h and RafidEspWiFi link("ESP32-CAR AP", "12345678"). Join that Wi-Fi network on the phone, then in the app: connection chip, Wi-Fi, tap ws://192.168.4.1:81 (or type another address and tap Add).`]
           ]),
           H(`Wi-Fi tips`),
           L([
             `The Wi-Fi password must be 8 characters or longer. Leave it out for an open network.`,
-            `Android may leave a Wi-Fi network that has no internet. Choose to keep the connection when it asks.`,
+            `Android may leave a Wi-Fi network that has no internet. Choose to keep the connection when it asks. The app sends its commands over Wi-Fi even while mobile data is on.`,
             `To join your router instead, add true: RafidEspWiFi link("MyRouter", "password", true). The address is printed on Serial.`
           ]),
           H(`BLE tip`),
@@ -1393,15 +1654,15 @@ void loop() { app.update(); }`),
       {
         id: 'pages', title: `Using each page`, sub: `What every screen does`,
         blocks: [
-          P(`The strip at the top of every page shows the signal strength in dBm and the latency in ms. The chip at the top connects to your ESP, and the gear opens this Settings page.`),
+          P(`The strip at the top of every page shows the signal strength in dBm (BLE and Wi-Fi; Bluetooth Classic shows --) and the latency in ms. The latency is the time for PING,<n> to come back as PONG,<n>; the library answers it for you. The chip at the top connects to your ESP, and the gear opens this Settings page.`),
           K([
-            [`Buttons`, `Hold F, B, L or R. While a button is held the app repeats its command about every 100 ms. The ACC and DEC chip opens Drive tuning.`],
+            [`Buttons`, `Hold F, B, L or R. While a button is held the app repeats its command about every 100 ms. Gear sets the power (gear 3 = 60 percent) and Boost adds 20 percent. Lights sends V20=1 or V20=0 and Horn sends V21=1, then V21=0, so app.mapSwitch(20, pin) drives a lamp. The ACC and DEC chip opens Drive tuning.`],
             [`Joystick`, `Drag the stick: x is steering and y is throttle, both -100 to 100. Letting go sends 0,0.`],
             [`Drive tuning`, `ACC is how fast the motors speed up and DEC how fast they slow down, 0 to 100. 0 takes about 4 s from zero to full, 100 about 0.2 s. Presets: Soft, Normal, Sport, Instant.`],
             [`Dashboard`, `Pick a virtual pin for each gauge (D1 to D5 digital, A1 to A4 analog), type any name, set the min and max, and choose how many gauges to show.`],
             [`Switches`, `Choose how many switches and sliders to show, name them and set each virtual pin number. Switches send 0 or 1, sliders 0 to 100.`],
             [`Servo arm`, `Set how many servos you have. Servo 1 is the base. Each slider sends an angle from 0 to 180.`],
-            [`Radar`, `Shows the sweep from an ultrasonic sensor. The ESP sends the angle and the distance in cm.`],
+            [`Radar`, `Shows the sweep from an ultrasonic sensor. The ESP sends the angle and the distance in cm. Pause freezes the picture, and the trail chips set how long a reading stays on screen.`],
             [`Stepper`, `Jog clockwise or counter-clockwise, move by degrees, go to an angle, zero the position and switch the motor on or off. You can change steps per revolution, microstep, speed, acceleration, invert and hold torque.`]
           ]),
           H(`App settings`),
@@ -1428,7 +1689,9 @@ void loop() { app.update(); }`),
             [`ST,MOVE,90`, `Turn 90 degrees from here. Negative is counter-clockwise`],
             [`ST,GOTO,180`, `Turn to an absolute angle`],
             [`ST,ZERO`, `The current position becomes 0 degrees`],
-            [`ST,EN,1`, `Energise (1) or release (0) the motor driver`]
+            [`ST,EN,1`, `Energise (1) or release (0) the motor driver`],
+            [`V20=1   V21=1`, `Lights and Horn on the Buttons page (virtual pins 20 and 21)`],
+            [`PING,123`, `Latency check once a second. The library answers PONG,123 and does not count it as a drive command`]
           ]),
           N(`Writing your own parser? Test ACC, DEC and ST, before the single letters, so S,0 is never mixed up with ST,STOP or a servo line.`)
         ]
@@ -1441,7 +1704,8 @@ void loop() { app.update(); }`),
             [`A1=23.4`, `Analog value for the gauge set to A1 (A1 to A4)`],
             [`D2=1`, `Digital value, 0 or 1, for the gauge set to D2 (D1 to D5)`],
             [`STP,123.45`, `Stepper angle in degrees, for the dial`],
-            [`RAD,90,57`, `Radar reading: angle 90 degrees, distance 57 cm`]
+            [`RAD,90,57`, `Radar reading: angle 90 degrees, distance 57 cm`],
+            [`PONG,123`, `Answer to PING,123 (the library sends it)`]
           ]),
           H(`With the library`),
           C(`app.sendAnalog(1, 23.4);   // A1=23.4
@@ -1531,6 +1795,9 @@ left.set(60);                // -100 to 100`),
           P(`You do not need the library. Any board that can read a line of text can be the receiver: split the line on commas, test the first characters and act. The Command reference topic lists every line.`)
         ]
       },
+      /* API-REFERENCE:BEGIN (generated by android/tools/readme_to_guide.py) */
+      {"id": "api", "title": "Library API reference", "sub": "Every call in rafidespapp.h", "blocks": [{"k": "p", "t": "This is the reference part of the library README, the same text that comes with RafidEspApp.zip."}, {"k": "h", "t": "Choosing a link"}, {"k": "p", "t": "Include one link header and make one link object. The rest of your sketch is the same whichever you pick."}, {"k": "kv", "rows": [["Bluetooth Classic", "Header: rafidespapp_bluetooth.h. Class: RafidEspBluetooth link(\"name\"). Boards: Original ESP32 only (WROOM, WROVER). The S3, C3 and C6 have no Bluetooth Classic. In the app: Connection chip, choose Bluetooth, tap the name"], ["Bluetooth LE", "Header: rafidespapp_ble.h. Class: RafidEspBLE link(\"name\"). Boards: Any ESP32 with BLE (original, S3, C3, C6). In the app: Connection chip, choose Bluetooth (BLE), tap the name"], ["Wi-Fi (own network)", "Header: rafidespapp_wifi.h. Class: RafidEspWiFi link(\"ssid\", \"password\"). Boards: Any ESP32. In the app: Join the ESP's Wi-Fi, then connect to ws://192.168.4.1:81"], ["Wi-Fi (your router)", "Header: rafidespapp_wifi.h. Class: RafidEspWiFi link(\"router\", \"pass\", true). Boards: Any ESP32. In the app: Connect to the address printed on Serial"]]}, {"k": "p", "t": "The Wi-Fi password must be 8 characters or longer, or leave it out for an open network."}, {"k": "p", "t": "BLE note: the phone may split a long command into 20-byte pieces, so every command ends with a newline. The app already does this. If you test BLE with another tool, end each line with \\n."}, {"k": "h", "t": "API"}, {"k": "p", "t": "All of this is on one object: RafidEspApp app;"}, {"k": "h", "t": "Setup and loop"}, {"k": "kv", "rows": [["bool begin(link)", "Starts the link. Call once in setup(). Returns false if the link could not start"], ["void update()", "Call in loop(), as often as you can. Reads commands, runs the ramp, the stepper and the failsafe"], ["void handleLine(\"F,60\")", "Feed a command yourself, for testing"]]}, {"k": "p", "t": "Keep loop() free of long delay() calls. The stepper pulses and the failsafe are driven from update()."}, {"k": "h", "t": "Callbacks (plain functions)"}, {"k": "kv", "rows": [["onDrive(f)", "Your function: void f(int left, int right). When: About 50 times a second while the drive is moving. Values are -100 to 100, after the acceleration / deceleration ramp"], ["onVirtual(f)", "Your function: void f(int vpin, int value). When: A switch (0 or 1) or slider (0 to 100) changed. Called after any mapSwitch has already acted"], ["onServo(f)", "Your function: void f(int servo, int angle). When: Servo 1 and up, angle 0 to 180"], ["onUnknown(f)", "Your function: void f(const char* line). When: A line this library does not know. Add your own commands"], ["onTimeout(f)", "Your function: void f(). When: Once, when no command arrived for the failsafe time. This also happens after a normal release of the controls"], ["onResume(f)", "Your function: void f(). When: Once, when commands start again"]]}, {"k": "h", "t": "Drive"}, {"k": "kv", "rows": [["setAccel(0..100) / setDecel(0..100)", "Starting values, same scale as the app's sheet (default 60 and 50). The app overrides them when you change the sliders. 0 is about 4 seconds from zero to full, 100 is about 0.2 seconds"], ["enableRamp(false)", "The callback gets the requested speed at once, no ramp"], ["setFailsafeMs(ms)", "Default 600. 0 turns the failsafe off"], ["stopDrive()", "Target speed to zero (still slows by the deceleration setting)"], ["driveLeft(), driveRight()", "The values last given to onDrive"], ["targetLeft(), targetRight()", "What the app asked for"], ["connected()", "Is a phone connected to the link?"], ["commandAgeMs()", "Milliseconds since the last command"]]}, {"k": "p", "t": "The failsafe does a hard stop only if the car was still being driven. After a normal Stop the deceleration setting still applies."}, {"k": "h", "t": "Switches and sliders"}, {"k": "code", "t": "app.mapSwitch(1, 16);          // virtual pin 1 -> GPIO 16 (HIGH = on)\napp.mapSwitch(3, 18, false);   // active-low relay board: on = LOW\nint level = app.value(12);     // last value of virtual pin 12, for example a slider"}, {"k": "p", "t": "Up to 16 mapped switches. Slider values are 0 to 100."}, {"k": "h", "t": "Sending values back"}, {"k": "kv", "rows": [["sendAnalog(n, value, decimals = 1)", "Dashboard gauge An (A1 to A4)"], ["sendDigital(n, bool)", "Dashboard gauge Dn (D1 to D5)"], ["sendRadar(angleDeg, distanceCm)", "Radar page. Use 0 for \"nothing seen\""], ["sendLine(\"text\")", "Any line, for your own use"]]}, {"k": "p", "t": "Use RafidEspEvery so you do not flood the link:"}, {"k": "code", "t": "RafidEspEvery every500ms(500);\n...\nif (every500ms.ready()) app.sendAnalog(1, temperature);"}, {"k": "h", "t": "Stepper"}, {"k": "p", "t": "Wire a STEP/DIR driver (A4988, DRV8825, TB6600, ...). The app's Stepper page can jog, move by degrees, go to an angle, zero, and change speed, acceleration, steps per revolution, microstep, direction and hold torque. You only set starting values:"}, {"k": "code", "t": "app.stepperBegin(26, 27, 14);            // STEP, DIR, EN (EN optional, active low)\napp.stepperConfig(200, 16, 60, 300);     // 200 steps/rev, 1/16 microstep, 60 rpm, 300 rpm per second"}, {"k": "kv", "rows": [["stepperGoto(deg)", "Absolute angle"], ["stepperMove(deg)", "Relative, negative = counter-clockwise"], ["stepperRun(rpm)", "Run until stopped. Negative = counter-clockwise"], ["stepperStop()", "Decelerate to a stop"], ["stepperZero()", "The current position becomes 0 degrees"], ["stepperEnable(bool)", "Release or hold the motor"], ["stepperAngle()", "Current angle in degrees"], ["stepperBusy()", "Moving or about to move"], ["stepperPulseUs(us)", "STEP pulse width, default 4 us"], ["stepperTelemetry(bool)", "Send STP,<deg> so the app shows the live angle (default on)"]]}, {"k": "p", "t": "Limit: the pulses are made in software from update(), so the top speed depends on how often loop() runs: the faster your loop, the faster the motor can turn. If the motor stalls or sounds rough at high speed, lower the rpm or the microstep in the app, or keep loop() shorter. Do not use delay() in loop() while the stepper moves. For very high step rates a hardware (RMT or LEDC) stepper library is the better tool."}, {"k": "h", "t": "Drive motors"}, {"k": "p", "t": "rafidespapp_motor.h is a small helper for a DC motor driver, so the RC examples are only a few lines. It uses the right PWM calls for both esp32 core 2.x and 3.x."}, {"k": "code", "t": "#include <rafidespapp_motor.h>\nRafidEspMotor left, right;\n\nleft.begin(25, 26, 27);            // PWM pin, IN1, IN2   (L298N, TB6612, ...)\nright.beginPwmDir(14, 12);         // PWM pin, DIR pin    (drivers with one direction pin)\nleft.set(60);                      // 60 percent forward, -60 backward, 0 stop"}, {"k": "p", "t": "Add reverse = true as an extra argument to flip a motor that is wired the wrong way round."}, {"k": "h", "t": "Protocol"}, {"k": "p", "t": "One text line per action, ending in a newline."}, {"k": "kv", "rows": [["F,60 B,60 L,60 R,60", "Forward, backward, spin left, spin right at 60 percent. The app repeats the line about every 100 ms while a button is held"], ["S,0", "Stop"], ["J,40,-80", "Joystick x and y, -100 to 100"], ["ACC,70 DEC,40", "Acceleration and deceleration setting, 0 to 100"], ["V3=1, V12=40", "Virtual pin 3 on, slider on pin 12 at 40"], ["S2=120", "Servo 2 to 120 degrees"], ["ST,CFG,200,16,60,300,0,1", "Stepper: steps per rev, microstep, rpm, acceleration rpm/s, invert, hold"], ["ST,RUN,60 ST,STOP ST,MOVE,-45 ST,GOTO,90 ST,ZERO ST,EN,1", "Stepper commands"]]}, {"k": "kv", "rows": [["A1=23.4", "Analog gauge A1"], ["D2=1", "Digital gauge D2"], ["STP,123.45", "Stepper angle"], ["RAD,90,57", "Radar: angle 90, distance 57 cm"]]}]},
+      /* API-REFERENCE:END */
       {
         id: 'examples', title: `Examples`, sub: `Copy, paste and change the pins`,
         blocks: [
@@ -1665,6 +1932,45 @@ void loop() {
         ]
       },
       {
+        id: 'boards', title: `Boards and pins`, sub: `30-pin ESP32, S3 and C3`,
+        blocks: [
+          P(`Pick your board under Settings > App settings > Your board. The app then warns you if you choose a link your board does not have.`),
+          K([
+            [`30-pin ESP32 DevKit`, `Links: Bluetooth Classic, BLE, Wi-Fi. Arduino board: ESP32 Dev Module. Good output pins: 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33. Input only: 34, 35, 36, 39. Avoid 0, 2, 12 and 15 at boot, and 6 to 11 (flash).`],
+            [`ESP32-S3`, `Links: BLE, Wi-Fi (no Bluetooth Classic). Arduino board: ESP32S3 Dev Module. Good pins: 1 to 18, 21, 38 to 42. Avoid 0, 3, 45, 46 (boot), 19 and 20 (USB), and 26 to 37 on boards with octal PSRAM.`],
+            [`ESP32-C3`, `Links: BLE, Wi-Fi (no Bluetooth Classic). Arduino board: ESP32C3 Dev Module. Good pins: 0 to 7, 10, 20, 21. Avoid 2, 8 and 9 (boot), 18 and 19 (USB), and 11 to 17 (flash).`]
+          ]),
+          H(`Suggested wiring`),
+          K([
+            [`Drive motors (30-pin)`, `The examples use left PWM 25, IN1 26, IN2 27 and right PWM 14, IN1 12, IN2 13. GPIO 12 must be low at boot; if the board will not start, move IN1 to 32.`],
+            [`Drive motors (S3)`, `Left PWM 4, IN1 5, IN2 6. Right PWM 7, IN1 15, IN2 16.`],
+            [`Drive motors (C3)`, `Left PWM 4, IN1 5, IN2 6. Right PWM 7, IN1 10, IN2 20.`],
+            [`Stepper STEP, DIR, EN`, `30-pin: 26, 27, 14. S3: 11, 12, 13. C3: 0, 1, 3.`],
+            [`Servos`, `30-pin: 13, 18, 19, 21. S3: 1, 2, 38, 39. C3: 4, 5, 6, 7 (if the motors are elsewhere).`],
+            [`HC-SR04 radar`, `TRIG and ECHO on any two free pins. ECHO is 5 V on most modules: use a divider (1k and 2k) into the ESP.`]
+          ]),
+          N(`The example sketches use 30-pin ESP32 pin numbers. On an S3 or C3 change them to the pins above before you upload.`),
+          N(`Bluetooth Classic: rafidespapp_bluetooth.h compiles only for the original ESP32. On an S3 or C3 use rafidespapp_ble.h or rafidespapp_wifi.h; the rest of the sketch stays the same.`)
+        ]
+      },
+      {
+        id: 'android', title: `The Android app`, sub: `Install, permissions and updates`,
+        blocks: [
+          O([
+            `Download app-release.apk (or the debug APK) from the GitHub release or the Actions run of the espapp repository.`,
+            `Open it on the phone and allow installing from this source when Android asks.`,
+            `The first time you tap Scan, allow Nearby devices (Android 12 and newer) or Location (Android 11 and older). Android needs this to list Bluetooth devices; the app does not read your location.`,
+            `Switch Bluetooth on when the app asks. For Wi-Fi, join the ESP's network in Android Wi-Fi settings first.`
+          ]),
+          K([
+            [`Back button`, `Closes a sheet, the guide or Settings first, then goes back to the Buttons page, then leaves the app.`],
+            [`Saved settings`, `Your last device, gauges, switch names, stepper settings and app settings are kept on the phone.`],
+            [`Leaving the app`, `The link is closed when the app is closed. The ESP's failsafe stops the car within 600 ms.`]
+          ]),
+          N(`The app works without internet. Everything, this guide included, is inside the APK.`)
+        ]
+      },
+      {
         id: 'safety', title: `Safety and failsafe`, sub: `Read this before you drive`,
         blocks: [
           L([
@@ -1702,8 +2008,9 @@ void loop() {
         id: 'about', title: `About`, sub: `Version, credits and contact`,
         blocks: [
           K([
-            [`App`, `ESP Control, preview build`],
+            [`App`, `ESP Control ` + this.appVersion()],
             [`Library`, `RafidEspApp 1.0.0, header rafidespapp.h`],
+            [`Source`, `github.com/muztubarafidhstu/espapp`],
             [`Made by`, `Rafid, 01717619164`]
           ]),
           P(`To report a problem, send the exact error message, your board and the esp32 core version on WhatsApp. The button is at the top of Settings.`)
@@ -1741,6 +2048,8 @@ void loop() {
       this.setState({ copied: ok ? id : 'x' + id });
       setTimeout(() => { const c = this.state; if (c && (c.copied === id || c.copied === 'x' + id)) { this.setState({ copied: '' }); } }, 1600);
     };
+    const n = this.nat();
+    if (n && n.copy) { try { done(!!n.copy(text)); } catch (err) { done(false); } return; }
     try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
   }
 
@@ -1771,52 +2080,61 @@ void loop() {
         color: on ? '#04101f' : '#aab6dc',
         bg: on ? 'linear-gradient(135deg,' + q.c + ',' + q.c2 + ')' : 'transparent',
         shadow: on ? '0 0 20px rgba(' + q.a + ',0.55)' : 'none',
-        click: () => this.setState({ tab: id, demo: false, sheet: false, tune: false })
+        click: () => { if (s.tab !== id) { this.releaseAll(); } this.setState({ tab: id, demo: false, sheet: false, tune: false }); }
       };
     });
 
     // connection and shared status strip
     const BT = 'M7 7l10 10-5 5V2l5 5L7 17';
     const WF = 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01';
-    const DEVS = {
-      bt: [
-        { name: 'ESP32-CAR', detail: 'A4:CF:12:9B:3E:50', rssi: -58 },
-        { name: 'ESP32_Rover', detail: '24:6F:28:AA:10:C2', rssi: -71 },
-        { name: 'HC-05', detail: '98:D3:31:FD:22:7A', rssi: -80 }
-      ],
-      wifi: [
-        { name: 'ESP32-CAR AP', detail: '192.168.4.1 : 81', rssi: -49 },
-        { name: 'esp-car.local', detail: '192.168.0.112 : 81', rssi: -62 },
-        { name: 'Rover-Net', detail: '192.168.1.45 : 80', rssi: -77 }
-      ]
-    };
-    const list = DEVS[s.mode];
-    const cur = list[s.dev] || list[0];
-    const barsFor = (r) => r > -55 ? 4 : r > -65 ? 3 : r > -75 ? 2 : 1;
-    const devRows = list.map((d, i) => {
-      const on = i === s.dev && s.connected, nb = barsFor(d.rssi);
+    const BLE = 'M7 7l10 10-5 5V2l5 5L7 17M19 5.5a3 3 0 0 1 0 4M20.5 3a6 6 0 0 1 0 9';
+    const barsFor = (r) => (typeof r !== 'number') ? 0 : r > -55 ? 4 : r > -65 ? 3 : r > -75 ? 2 : 1;
+    const up = s.link === 'up', busy = s.link === 'connecting';
+    const nat = !!this.nat();
+    let list;
+    if (s.mode === 'wifi') {
+      list = s.wifiList.map((u) => ({ name: u === 'ws://192.168.4.1:81' ? 'ESP32 access point' : 'ESP32 on Wi-Fi', addr: u, rssi: null, wifi: true }));
+    } else {
+      list = (s.devs[s.mode] || []).map((d) => ({ name: d.name || 'Unnamed device', addr: d.addr, rssi: typeof d.rssi === 'number' ? d.rssi : null, bonded: !!d.bonded, nus: !!d.nus }));
+      if (s.dev && s.devName && s.mode === this._devMode && !list.some((d) => d.addr === s.dev)) { list.unshift({ name: s.devName, addr: s.dev, rssi: null, last: true }); }
+    }
+    this._devMode = s.mode === 'wifi' ? this._devMode : (this._devMode || s.mode);
+    const devRows = list.map((d) => {
+      const on = d.addr === s.dev && up, connecting = d.addr === s.dev && busy, nb = barsFor(d.rssi);
+      const status = on ? 'Connected' : connecting ? 'Connecting' : (typeof d.rssi === 'number' ? d.rssi + ' dBm' : d.bonded ? 'Paired' : d.last ? 'Last used' : '');
       return {
-        name: d.name, detail: d.detail, status: on ? 'Connected' : d.rssi + ' dBm',
-        statusColor: on ? '#a3e635' : '#9aa8d0',
+        name: d.name, detail: d.addr + (d.nus ? ' · ESP Control' : ''), status: status,
+        statusColor: on ? '#a3e635' : connecting ? '#fbbf24' : '#9aa8d0',
         bg: on ? 'rgba(163,230,53,0.10)' : 'rgba(255,255,255,0.05)',
-        border: on ? 'rgba(163,230,53,0.7)' : 'rgba(255,255,255,0.12)',
-        sb: [1, 2, 3, 4].map((k) => ({ h: 4 + k * 3.5, bg: k <= nb ? '#a3e635' : 'rgba(255,255,255,0.2)' })),
-        pick: () => set({ dev: i, connected: true, sheet: false })
+        border: on ? 'rgba(163,230,53,0.7)' : (d.addr === s.dev ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.12)'),
+        sb: d.wifi ? [] : [1, 2, 3, 4].map((k) => ({ h: 4 + k * 3.5, bg: k <= nb ? '#a3e635' : 'rgba(255,255,255,0.2)' })),
+        pick: () => { if (on) { return; } this._devMode = s.mode; this.doConnect(d.addr, d.name); },
+        canRemove: !!d.wifi && !on, removeAria: 'Remove ' + d.addr,
+        remove: () => set({ wifiList: this.st().wifiList.filter((u) => u !== d.addr) })
       };
     });
     const segs = [
-      { label: 'Bluetooth', icon: BT, id: 'bt' },
+      { label: 'BLE', icon: BLE, id: 'ble' },
+      { label: 'Classic', icon: BT, id: 'bt' },
       { label: 'Wi-Fi', icon: WF, id: 'wifi' }
     ].map((q) => ({
       label: q.label, icon: q.icon, on: s.mode === q.id,
       bg: s.mode === q.id ? 'linear-gradient(135deg,#22d3ee,#6366f1)' : 'transparent',
       color: s.mode === q.id ? '#04101f' : '#c4cdf0',
-      click: () => set({ mode: q.id, dev: 0, sheet: true })
+      click: () => { if (s.mode === q.id) { return; } set({ mode: q.id, sheet: true, connMsg: '', connErr: false }); if (q.id !== 'wifi' && nat && !(s.devs[q.id] || []).length) { setTimeout(() => this.doScan(), 50); } }
     }));
-    const rssi = Math.round(cur.rssi + 3 * Math.sin(t / 7));
+    const HELP = {
+      ble: 'Bluetooth LE works on every ESP32 (original, S3, C3, C6). Sketch: rafidespapp_ble.h. No pairing needed: scan and tap your ESP.',
+      bt: 'Bluetooth Classic works on the original ESP32 only. Sketch: rafidespapp_bluetooth.h. Paired devices are listed first; tap one to connect.',
+      wifi: 'Join the ESP\'s Wi-Fi network on this phone first (for example ESP32-CAR AP), then tap the address. Sketch: rafidespapp_wifi.h.'
+    };
+    const BOARDS = { esp32: 'ESP32 (30-pin DevKit)', s3: 'ESP32-S3', c3: 'ESP32-C3' };
+    const sheetWarn = s.mode === 'bt' && s.board !== 'esp32';
+    const rssi = s.rssi;
     const nbS = barsFor(rssi);
     const sigBars = [1, 2, 3, 4].map((k) => ({ h: 6 + k * 4, bg: k <= nbS ? '#a3e635' : 'rgba(255,255,255,0.18)' }));
-    const lastPing = Math.round(s.p[s.p.length - 1]);
+    const lastPing = s.ping;
+    const curName = s.devName || 'ESP';
 
     // buttons screen
     const held = s.held;
@@ -1834,8 +2152,12 @@ void loop() {
     const pad = padDef.map((d) => {
       if (!d) { return { show: false, aria: '', icon: '', bg: '', border: '', shadow: '', ic: '', radius: '0', scale: 1, down: null, up: null, click: null }; }
       const id = d[0], stop = id === 'S', on = held === id;
-      const release = () => { this._pu = Date.now(); if (this.state && this.state.held === id) { this.setState({ held: '' }); } };
-      const act = () => { if (stop) { set({ held: '', boost: false }); } else { set({ held: id }); } };
+      const release = () => { this._pu = Date.now(); if (this.state && this.state.held === id) { this.setState({ held: '' }); this.tx('S,0'); } };
+      const act = () => {
+        this.buzz();
+        if (stop) { set({ held: '', boost: false }); this.tx('S,0'); }
+        else { set({ held: id }); this.tx(id + ',' + this.pwr(this.st())); }
+      };
       return {
         show: true, aria: d[1], icon: d[2],
         radius: stop ? '50%' : '24px',
@@ -1849,13 +2171,13 @@ void loop() {
         click: () => {
           if (Date.now() - (this._pu || 0) < 400) { return; }
           act();
-          if (!stop) { setTimeout(() => { if (this.state && this.state.held === id) { this.setState({ held: '' }); } }, 500); }
+          if (!stop) { setTimeout(() => { if (this.state && this.state.held === id) { this.setState({ held: '' }); this.tx('S,0'); } }, 500); }
         }
       };
     });
     const acts = [
-      { label: 'Lights', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z', on: s.lights, c: '#fbbf24', c2: '#fb923c', a: '251,191,36', click: () => set({ lights: !s.lights }) },
-      { label: 'Horn', icon: 'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12', on: s.horn, c: '#a78bfa', c2: '#8b5cf6', a: '167,139,250', click: () => { set({ horn: true }); setTimeout(() => this.setState({ horn: false }), 600); } },
+      { label: 'Lights', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z', on: s.lights, c: '#fbbf24', c2: '#fb923c', a: '251,191,36', click: () => { const v = !this.st().lights; set({ lights: v }); this.tx('V20=' + (v ? 1 : 0)); this.buzz(); } },
+      { label: 'Horn', icon: 'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12', on: s.horn, c: '#a78bfa', c2: '#8b5cf6', a: '167,139,250', click: () => { set({ horn: true }); this.tx('V21=1'); this.buzz(); setTimeout(() => { this.setState({ horn: false }); this.tx('V21=0'); }, 600); } },
       { label: 'Boost', icon: 'M13 2L4 14h7l-1 8 9-12h-7z', on: s.boost, c: '#ff7a45', c2: '#ff3d9a', a: '255,122,69', click: () => set({ boost: !s.boost }) }
     ].map((q) => ({
       label: q.label, icon: q.icon, on: q.on, click: q.click,
@@ -1874,7 +2196,7 @@ void loop() {
       click: () => set({ gear: i })
     }));
     const pwrCmd = Math.round(s.gear * 20 * (s.boost ? 1.2 : 1));
-    const cmdBtn = held ? held + ',' + pwrCmd : 'S,0';
+    const cmdBtn = (held && held !== 'S') ? held + ',' + Math.min(100, pwrCmd) : 'S,0';
 
     // joystick screen
     const ang = jp > 0.03 ? (Math.round(Math.atan2(s.jy, s.jx) * 180 / Math.PI) + 360) % 360 : 0;
@@ -1912,7 +2234,7 @@ void loop() {
         aria: nm + ', pin ' + cfg.pin + (s.dashEdit ? ', tap to edit' : ''),
         pinBg: 'rgba(' + GR[i] + ',0.16)',
         track: gTrack, arc: this.arc(60, 56, 44, 150, Math.max(150.6, 150 + 240 * gd.fr)),
-        valText: gd.digital ? (gd.fr >= 0.5 ? 'HIGH' : 'LOW') : fmt(gd.val, span),
+        valText: !gd.has ? '--' : (gd.digital ? (gd.fr >= 0.5 ? 'HIGH' : 'LOW') : fmt(gd.val, span)),
         unit: gd.digital ? '' : cfg.unit,
         minT: gd.digital ? 'LOW' : fmt(gd.mn, span), maxT: gd.digital ? 'HIGH' : fmt(gd.mx, span),
         bg: 'linear-gradient(160deg,rgba(' + GR[i] + ',0.16),rgba(255,255,255,0.03))',
@@ -1950,7 +2272,7 @@ void loop() {
     }));
     const ptsA = this.pts(s.a, 326, 6, 102), ptsB = this.pts(s.b, 326, 6, 102);
     const lastA = ptsA.split(' ').pop().split(',');
-    const upS = 3725 + Math.floor(t * 0.12);
+    const upS = (s.link === 'up' && s.upSince) ? Math.floor((Date.now() - s.upSince) / 1000) : 0;
     const uptime = z2(Math.floor(upS / 3600)) + ':' + z2(Math.floor(upS / 60) % 60) + ':' + z2(upS % 60);
 
     // switches: configurable on/off switches and linear controllers
@@ -1987,14 +2309,14 @@ void loop() {
         knob: on ? '#04101f' : '#aab6dc',
         state: on ? 'ON' : 'OFF',
         stateColor: on ? SWC[i] : '#9aa8d0',
-        click: s.swEdit ? () => set({ swSel: 's' + i }) : () => { const arr = this.st().sw.slice(); arr[i] = !arr[i]; set({ sw: arr, swLog: pinT + '=' + (arr[i] ? 1 : 0) }); }
+        click: s.swEdit ? () => set({ swSel: 's' + i }) : () => { const arr = this.st().sw.slice(); arr[i] = !arr[i]; set({ sw: arr, swLog: pinT + '=' + (arr[i] ? 1 : 0) }); this.tx(pinT + '=' + (arr[i] ? 1 : 0)); this.buzz(); }
       };
     });
     const sliders = s.slCfg.slice(0, s.slN).map((cfg, i) => {
       const isSel = s.swEdit && sk === 'l' && si === i;
       const nm = cfg.name || ('Slider ' + (i + 1));
       const pinT = 'V' + (cfg.pin || '0');
-      const sl = this.mkSlider('sl' + i, s.sl[i], 100, (v) => { const arr = this.st().sl.slice(); arr[i] = v; this.setState({ sl: arr, demo: false, swLog: pinT + '=' + v }); }, nm, SLC[i]);
+      const sl = this.mkSlider('sl' + i, s.sl[i], 100, (v) => { const arr = this.st().sl.slice(); arr[i] = v; this.setState({ sl: arr, demo: false, swLog: pinT + '=' + v }); this.txOnce('sl' + i, pinT + '=' + v); }, nm, SLC[i]);
       return Object.assign(sl, {
         name: nm, meta: pinT, valText: sl.val + '%',
         border: isSel ? '#ffffff' : 'rgba(' + SLR[i] + ',0.4)',
@@ -2024,7 +2346,7 @@ void loop() {
     const amp = (s.demo && s.tab === 'servo') ? 25 * Math.max(0, 1 - t / 45) : 0;
     const eff = s.sv.map((v, i) => clamp(v + amp * Math.sin(t / 5 + i * 1.3), 0, 180));
     const svRows = SVN.slice(0, s.svN).map((nm, i) => {
-      const sl = this.mkSlider('sv' + i, eff[i], 180, (v) => { const arr = this.st().sv.slice(); arr[i] = v; this.setState({ sv: arr, demo: false, svLog: 'S' + (i + 1) + '=' + v }); }, nm + ' angle', SVC[i]);
+      const sl = this.mkSlider('sv' + i, eff[i], 180, (v) => { const arr = this.st().sv.slice(); arr[i] = v; this.setState({ sv: arr, demo: false, svLog: 'S' + (i + 1) + '=' + v }); this.txOnce('sv' + i, 'S' + (i + 1) + '=' + v); }, nm + ' angle', SVC[i]);
       return Object.assign(sl, { n: i + 1, name: nm, deg: Math.round(eff[i]), pulse: Math.round(500 + eff[i] / 180 * 2000), glow: SVC[i] });
     });
     const arm = {
@@ -2040,23 +2362,36 @@ void loop() {
     // radar
     let dots = [], ringLabels = [], radarInfo = '';
     const range = s.rrange;
-    const dF = this.rdist(0, t), dR = this.rdist(90, t), dB = this.rdist(180, t), dL = this.rdist(270, t);
-    const stCol = (d) => (d < 45 ? '#ff5470' : d < 80 ? '#fbbf24' : '#34d399');
-    const stRgb = (d) => (d < 45 ? '255,84,112' : d < 80 ? '251,191,36' : '52,211,153');
-    const dirs = [['FRONT', dF], ['RIGHT', dR], ['BACK', dB], ['LEFT', dL]].map((q) => ({ k: q[0], v: Math.round(q[1]), c: stCol(q[1]) }));
+    const rnow = (s.rrun || !this._radFreeze) ? Date.now() : this._radFreeze;
+    if (!s.rrun && !this._radFreeze) { this._radFreeze = Date.now(); }
+    if (s.rrun) { this._radFreeze = 0; }
+    const fade = s.rrate === 4 ? 8000 : s.rrate === 12 ? 1500 : 3500;
+    const RD = this._rad || [];
+    const near = (b) => {
+      let best = null;
+      for (let k = -8; k <= 8; k++) { const r = RD[(b + k + 360) % 360]; if (r && r.d > 0 && rnow - r.at < Math.max(fade, 4000) && (!best || r.d < best.d)) { best = r; } }
+      return best ? best.d : null;
+    };
+    const dF = near(0), dR = near(90), dB = near(180), dL = near(270);
+    const stCol = (d) => (d == null ? '#9aa8d0' : d < 45 ? '#ff5470' : d < 80 ? '#fbbf24' : '#34d399');
+    const stRgb = (d) => (d == null ? '154,168,208' : d < 45 ? '255,84,112' : d < 80 ? '251,191,36' : '52,211,153');
+    const dirs = [['FRONT', dF], ['RIGHT', dR], ['BACK', dB], ['LEFT', dL]].map((q) => ({ k: q[0], v: q[1] == null ? '--' : Math.round(q[1]), c: stCol(q[1]) }));
     if (s.tab === 'radar') {
-      let nd = 9999, nbear = 0;
-      for (let i = 0; i < 90; i++) {
-        const b = i * 4, th = (b - 90 + 360) % 360, d = this.rdist(b, t);
-        if (d < nd) { nd = d; nbear = b; }
-        const vis = d <= range;
-        const pp = this.pt(165, 165, Math.min(d / range, 1) * 150, th);
-        const delta = (s.ra - th + 360) % 360;
-        const op = vis && delta < 250 ? (1 - delta / 250) : 0;
-        dots.push({ x: (pp[0] - 3).toFixed(1), y: (pp[1] - 3).toFixed(1), op: op.toFixed(2), c: d < 60 ? '#ff5470' : d < 110 ? '#fbbf24' : '#34d399' });
+      let nd = 0, nbear = 0;
+      for (let b = 0; b < 360; b++) {
+        const r = RD[b];
+        if (!r || !(r.d > 0)) { continue; }
+        const age = rnow - r.at;
+        if (age > fade) { continue; }
+        if (!nd || r.d < nd) { nd = r.d; nbear = b; }
+        if (r.d > range) { continue; }
+        const th = (b - 90 + 360) % 360;
+        const pp = this.pt(165, 165, Math.min(r.d / range, 1) * 150, th);
+        dots.push({ x: (pp[0] - 3).toFixed(1), y: (pp[1] - 3).toFixed(1), op: Math.max(0.15, 1 - age / fade).toFixed(2), c: r.d < 60 ? '#ff5470' : r.d < 110 ? '#fbbf24' : '#34d399' });
       }
       ringLabels = [1, 2, 3, 4].map((k) => ({ y: (165 - 37.5 * k - 13).toFixed(1), t: Math.round(range * k / 4) + (k === 4 ? ' cm' : '') }));
-      radarInfo = 'Nearest ' + Math.round(nd) + ' cm at ' + nbear + '° · sweep ' + Math.round((s.ra + 90) % 360) + '°';
+      radarInfo = !this._radAt ? (s.link === 'up' ? 'Waiting for RAD,<angle>,<cm> lines from the ESP' : 'Connect to your ESP to see the sweep')
+        : (nd ? 'Nearest ' + Math.round(nd) + ' cm at ' + nbear + '° · sweep ' + this._radA + '°' : 'Nothing in view · sweep ' + this._radA + '°') + (s.rrun ? '' : ' · paused');
     }
     const tip = this.pt(165, 165, 150, s.ra);
     const rangeSegs = [100, 200, 400].map((v) => ({
@@ -2065,7 +2400,7 @@ void loop() {
       color: range === v ? '#04101f' : '#c4cdf0',
       click: () => set({ rrange: v })
     }));
-    const rateSegs = [['Slow', 4], ['Normal', 7], ['Fast', 12]].map((q) => ({
+    const rateSegs = [['Long trail', 4], ['Trail', 7], ['Short trail', 12]].map((q) => ({
       label: q[0], on: s.rrate === q[1],
       bg: s.rrate === q[1] ? 'linear-gradient(135deg,#34d399,#06b6d4)' : 'transparent',
       color: s.rrate === q[1] ? '#04101f' : '#c4cdf0',
@@ -2089,7 +2424,7 @@ void loop() {
     }
     const smDir = !s.smEn ? 'FREE' : smMoving ? (s.smVel > 0 ? 'CW' : 'CCW') : (s.smHold ? 'HOLD' : 'IDLE');
     const smDirColor = smDir === 'CW' || smDir === 'CCW' ? '#a3e635' : smDir === 'FREE' ? '#ff8a9d' : '#67e8f9';
-    const smStop = () => this.setState({ demo: false, smMode: 'run', smRun: 0, smLog: 'ST,STOP' });
+    const smStop = () => { this.setState({ demo: false, smMode: 'run', smRun: 0, smLog: 'ST,STOP' }); this.tx('ST,STOP'); this.buzz(); };
     const jogDef = [
       [-1, 'CCW', 'Run counter-clockwise, hold', 'M1 4v6h6M3.51 15a9 9 0 1 0 2.13-9.36L1 10'],
       [0, 'STOP', 'Stop', 'M7 7h10v10H7z'],
@@ -2098,8 +2433,8 @@ void loop() {
     const jogs = jogDef.map((d) => {
       const dv = d[0], stopBtn = dv === 0;
       const on = stopBtn ? false : (s.smMode === 'run' && s.smRun === dv);
-      const start = () => { const c = this.st(); if (!c.smEn) { return; } this.setState({ demo: false, smMode: 'run', smRun: dv, smLog: 'ST,RUN,' + (dv * c.smRpm) }); };
-      const end = () => { this._pu = Date.now(); const c = this.st(); if (c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); } };
+      const start = () => { const c = this.st(); if (!c.smEn) { return; } this.setState({ demo: false, smMode: 'run', smRun: dv, smLog: 'ST,RUN,' + (dv * c.smRpm) }); this.tx('ST,RUN,' + (dv * c.smRpm)); this.buzz(); };
+      const end = () => { this._pu = Date.now(); const c = this.st(); if (c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); this.tx('ST,STOP'); } };
       return {
         label: d[1], aria: d[2], icon: d[3], on: on,
         bg: stopBtn ? 'linear-gradient(145deg,rgba(255,84,112,0.28),rgba(255,61,154,0.14))' : (on ? 'linear-gradient(145deg,#fb7185,#f97316)' : 'linear-gradient(145deg,rgba(251,113,133,0.22),rgba(249,115,22,0.10))'),
@@ -2110,7 +2445,7 @@ void loop() {
         click: stopBtn ? smStop : () => {
           if (Date.now() - (this._pu || 0) < 400) { return; }
           start();
-          setTimeout(() => { const c = this.state; if (c && c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); } }, 500);
+          setTimeout(() => { const c = this.state; if (c && c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); this.tx('ST,STOP'); } }, 500);
         }
       };
     });
@@ -2119,6 +2454,7 @@ void loop() {
       const c = this.st(); if (!c.smEn) { return; }
       const dgv = moveDeg() * sg; if (!dgv) { return; }
       this.setState({ demo: false, smMode: 'goto', smTgt: c.smPos + dgv, smLog: 'ST,MOVE,' + dgv });
+      this.tx('ST,MOVE,' + dgv); this.buzz();
     };
     const chipStyle = (on) => ({ bg: on ? 'linear-gradient(135deg,#fb7185,#f97316)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' });
     const moveChips = [1, 10, 45, 90, 180, 360].map((n) => {
@@ -2156,7 +2492,7 @@ void loop() {
       enBg: s.smEn ? 'linear-gradient(135deg,#fb7185,#f97316)' : 'rgba(255,255,255,0.08)',
       enBorder: s.smEn ? 'rgba(251,113,133,0.9)' : 'rgba(255,255,255,0.22)',
       enColor: s.smEn ? '#04101f' : '#c4cdf0',
-      enClick: () => this.setState({ demo: false, smEn: !this.st().smEn, smLog: 'ST,EN,' + (this.st().smEn ? 0 : 1) }),
+      enClick: () => { const on = !this.st().smEn; this.setState({ demo: false, smEn: on, smLog: 'ST,EN,' + (on ? 1 : 0) }); this.tx('ST,EN,' + (on ? 1 : 0)); this.buzz(); },
       log: s.smLog, ticks: this._smTicks, rot: 'rotate(' + smAng.toFixed(1) + ' 110 110)',
       tx: smTp[0].toFixed(1), ty: smTp[1].toFixed(1), tgtOp: s.smMode === 'goto' ? 1 : 0,
       angText: smAng.toFixed(1) + '°', turns: Math.trunc(s.smPos / 360),
@@ -2167,8 +2503,8 @@ void loop() {
       setGoto: (e) => this.setState({ demo: false, smGoto: e.target.value.replace(/[^0-9.\-]/g, '').slice(0, 7) }),
       setSpr: (e) => this.smSet({ smSpr: e.target.value.replace(/[^0-9]/g, '').slice(0, 5) }),
       moveCW: doMove(1), moveCCW: doMove(-1),
-      goClick: () => { const c = this.st(); if (!c.smEn) { return; } const a = this.num(c.smGoto, 0); this.setState({ demo: false, smMode: 'goto', smTgt: a, smLog: 'ST,GOTO,' + a }); },
-      zeroClick: () => this.setState({ demo: false, smPos: 0, smTgt: 0, smVel: 0, smMode: 'idle', smLog: 'ST,ZERO' }),
+      goClick: () => { const c = this.st(); if (!c.smEn) { return; } const a = this.num(c.smGoto, 0); this.setState({ demo: false, smMode: 'goto', smTgt: a, smLog: 'ST,GOTO,' + a }); this.tx('ST,GOTO,' + a); this.buzz(); },
+      zeroClick: () => { this.setState({ demo: false, smPos: 0, smTgt: 0, smVel: 0, smMode: 'idle', smLog: 'ST,ZERO' }); this._stpAt = 0; this.tx('ST,ZERO'); this.buzz(); },
       derived: smMicroTotal + ' microsteps per turn · ' + (360 / smMicroTotal).toFixed(4) + '° per step',
       cfgText: this.cfgStr(s)
     };
@@ -2182,6 +2518,15 @@ void loop() {
       const on = s.setEol === q[1];
       return { label: q[0], on: on, click: () => set({ setEol: q[1] }), bg: on ? 'linear-gradient(135deg,#a78bfa,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' };
     });
+    const boardChips = [['esp32', '30-pin ESP32'], ['s3', 'ESP32-S3'], ['c3', 'ESP32-C3']].map((q) => {
+      const on = s.board === q[0];
+      return { label: q[1], on: on, click: () => set({ board: q[0], mode: (q[0] !== 'esp32' && s.mode === 'bt') ? 'ble' : s.mode }), bg: on ? 'linear-gradient(135deg,#a78bfa,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' };
+    });
+    const BOARD_TEXT = {
+      esp32: 'Original ESP32 (WROOM or WROVER, 30-pin DevKit): Bluetooth Classic, BLE and Wi-Fi all work. The Boards and pins topic below lists safe pins.',
+      s3: 'ESP32-S3: BLE and Wi-Fi. It has no Bluetooth Classic, so use rafidespapp_ble.h or rafidespapp_wifi.h.',
+      c3: 'ESP32-C3: BLE and Wi-Fi. It has no Bluetooth Classic, so use rafidespapp_ble.h or rafidespapp_wifi.h.'
+    };
     const tgl2 = (name, desc, on, click) => Object.assign(toggleOf(name, desc, on, click), { track: on ? '#a78bfa' : 'rgba(255,255,255,0.16)' });
     const setToggles = [
       tgl2('Vibrate on press', 'A short buzz when a control is pressed', s.setVib, () => set({ setVib: !this.st().setVib })),
@@ -2195,7 +2540,8 @@ void loop() {
       { k: 'V3=1  V12=60', v: 'Switch (0/1) or slider (0-100) on a virtual pin' },
       { k: 'S2=120', v: 'Servo 2 to 120 degrees' },
       { k: 'ST,GOTO,90', v: 'Stepper to an absolute angle' },
-      { k: 'A1=23.4', v: 'ESP to app: analog pin value for a gauge' }
+      { k: 'A1=23.4', v: 'ESP to app: analog pin value for a gauge' },
+      { k: 'V20  V21', v: 'Lights (0/1) and Horn (1, then 0) on the Buttons page' }
     ];
     const gearOn = s.tab === 'settings';
 
@@ -2218,14 +2564,14 @@ void loop() {
 
     // drive tuning: acceleration and deceleration ramps
     const mkRamp = (id, key, color, aria) => {
-      const sl = this.mkSlider(id, s[key], 100, (v) => { const o = { demo: false }; o[key] = v; this.setState(o); }, aria, color);
+      const sl = this.mkSlider(id, s[key], 100, (v) => { const o = { demo: false }; o[key] = v; this.setState(o); this.txOnce(key, key.toUpperCase() + ',' + v); }, aria, color);
       return Object.assign(sl, { valText: s[key] + '%', secs: this.secsOf(s[key]).toFixed(1) });
     };
     const accSl = mkRamp('acc', 'acc', '#22d3ee', 'Acceleration');
     const decSl = mkRamp('dec', 'dec', '#ff3d9a', 'Deceleration');
     const presets = [['Soft', 30, 30], ['Normal', 60, 50], ['Sport', 85, 70], ['Instant', 100, 100]].map((q) => {
       const on = s.acc === q[1] && s.dec === q[2];
-      return { label: q[0], on: on, bg: on ? 'linear-gradient(135deg,#22d3ee,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff', click: () => set({ acc: q[1], dec: q[2] }) };
+      return { label: q[0], on: on, bg: on ? 'linear-gradient(135deg,#22d3ee,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff', click: () => { set({ acc: q[1], dec: q[2] }); this.txOnce('acc', 'ACC,' + q[1]); this.txOnce('dec', 'DEC,' + q[2]); } };
     });
     const rgap = s.tgt - speed;
     const rampText = (s.tgt < 0.5 && speed < 1) ? 'STOPPED' : rgap > 0.8 ? 'ACCELERATING' : rgap < -0.8 ? 'DECELERATING' : 'CRUISING';
@@ -2254,19 +2600,44 @@ void loop() {
       openTune: () => this.setState({ tune: true, sheet: false }),
       closeTune: () => this.setState({ tune: false }),
       txRamp: 'ACC,' + s.acc + '   DEC,' + s.dec,
-      toggleSheet: () => this.setState({ sheet: !s.sheet, tune: false }),
+      toggleSheet: () => { const open = !s.sheet; this.setState({ sheet: open, tune: false }); if (open && s.link === 'down' && s.mode !== 'wifi' && nat && !(s.devs[s.mode] || []).length) { setTimeout(() => this.doScan(), 50); } },
       closeSheet: () => this.setState({ sheet: false }),
-      connIcon: s.mode === 'bt' ? BT : WF,
-      connName: s.connected ? cur.name : 'Not connected',
-      connDot: s.connected ? '#a3e635' : '#ff5470',
+      connIcon: s.mode === 'wifi' ? WF : s.mode === 'ble' ? BLE : BT,
+      connName: up ? curName : busy ? 'Connecting' : 'Connect',
+      connDot: up ? '#a3e635' : busy ? '#fbbf24' : '#ff5470',
       segs: segs, devRows: devRows,
-      connectLabel: s.connected ? 'Disconnect' : 'Connect to ' + cur.name,
-      connectBg: s.connected ? 'rgba(255,84,112,0.16)' : 'linear-gradient(135deg,#a3e635,#2dd4bf)',
-      connectColor: s.connected ? '#ff8a9d' : '#04101f',
-      connectClick: () => set({ connected: !s.connected, sheet: s.connected }),
+      sheetSub: up ? 'Connected to ' + curName : (nat ? 'Pick a link, then tap your ESP' : 'Browser preview: Wi-Fi only'),
+      sheetHelp: HELP[s.mode], sheetWarn: sheetWarn,
+      sheetWarnText: BOARDS[s.board] + ' has no Bluetooth Classic. Use BLE or Wi-Fi, or pick 30-pin ESP32 in Settings if that is your board.',
+      noDevs: devRows.length === 0,
+      noDevsText: s.mode === 'wifi' ? 'Type the ESP address below and tap Add.' : (s.scanning ? 'Scanning...' : (nat ? 'No devices yet. Switch on your ESP and tap Scan.' : 'Bluetooth needs the Android app.')),
+      isWifiMode: s.mode === 'wifi', wifiNew: s.wifiNew,
+      setWifiNew: (e) => this.setState({ wifiNew: String(e.target.value).replace(/\s/g, '').slice(0, 64) }),
+      addWifi: () => {
+        let u = this.st().wifiNew.trim();
+        if (!u || u === 'ws://') { return; }
+        if (!/^wss?:\/\//.test(u)) { u = 'ws://' + u; }
+        if (!/:\d+$/.test(u.replace(/\/$/, ''))) { u = u.replace(/\/$/, '') + ':81'; }
+        const l = this.st().wifiList.filter((x) => x !== u);
+        set({ wifiList: [u].concat(l).slice(0, 6), wifiNew: 'ws://' });
+      },
+      hasConnMsg: !!s.connMsg, connMsg: s.connMsg, connMsgColor: s.connErr ? '#ff8a9d' : '#c4cdf0',
+      showScan: s.mode !== 'wifi',
+      scanLabel: s.scanning ? 'Scanning...' : 'Scan',
+      scanClick: () => this.doScan(),
+      connectLabel: up ? 'Disconnect' : busy ? 'Cancel' : (s.dev && s.devName && (s.mode !== 'wifi' || s.wifiList.indexOf(s.dev) >= 0) ? 'Connect to ' + s.devName : 'Tap a device to connect'),
+      connectBg: (up || busy) ? 'rgba(255,84,112,0.16)' : 'linear-gradient(135deg,#a3e635,#2dd4bf)',
+      connectColor: (up || busy) ? '#ff8a9d' : '#04101f',
+      connectClick: () => {
+        if (up || busy) { this.doDisconnect(false); return; }
+        if (s.dev && s.devName) { this.doConnect(s.dev, s.devName); } else if (s.mode !== 'wifi') { this.doScan(); }
+      },
+      boardChips: boardChips, boardText: BOARD_TEXT[s.board], appVersion: this.appVersion(),
+      openWhatsApp: (e) => { const n = this.nat(); if (n) { e.preventDefault(); n.openUrl('https://wa.me/8801717619164?text=Hello%20Rafid'); } },
+      openCall: (e) => { const n = this.nat(); if (n) { e.preventDefault(); n.openUrl('tel:+8801717619164'); } },
 
-      rssiS: rssi, sigBars: sigBars, modeShort: s.mode === 'bt' ? 'BT' : 'WI-FI',
-      ping: lastPing, sparkPts: this.pts(s.p.map((v) => v * 2), 56, 2, 22),
+      rssiS: typeof rssi === 'number' ? rssi : '--', sigBars: sigBars, modeShort: s.mode === 'bt' ? 'BT' : s.mode === 'ble' ? 'BLE' : 'WI-FI',
+      ping: typeof lastPing === 'number' ? lastPing : '--', sparkPts: this.pts(s.p.map((v) => v * 2), 56, 2, 22),
 
       speedPct: Math.round(speed), pwm: Math.round(speed * 2.55), cmdBtn: cmdBtn,
       pad: pad, acts: acts, gears: gears,
@@ -2284,14 +2655,14 @@ void loop() {
       knobGlow: Math.round(14 + jp * 36),
       baseGlow: Math.round(24 + jp * 30),
       knobTrans: s.jActive ? 'none' : 'transform 0.22s ease-out',
-      joyDown: (e) => { this._jd = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { } this.joyPoint(e); },
+      joyDown: (e) => { this._jd = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { } this.joyPoint(e); this.buzz(); const c = this.st(); this.tx('J,' + Math.round(c.jx * 100) + ',' + Math.round(c.jy * 100)); },
       joyMove: (e) => { if (this._jd) { this.joyPoint(e); } },
-      joyUp: () => { this._jd = false; this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); },
+      joyUp: () => { const was = this._jd || this.st().jActive; this._jd = false; this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); if (was) { this.tx('J,0,0'); } },
       joyKey: (e) => {
         const k = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-        if (k) { e.preventDefault(); set({ jActive: true, jx: k[0], jy: k[1] }); }
+        if (k) { e.preventDefault(); set({ jActive: true, jx: k[0], jy: k[1] }); this.tx('J,' + k[0] * 100 + ',' + k[1] * 100); }
       },
-      joyKeyUp: (e) => { if (e.key && e.key.indexOf('Arrow') === 0) { this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); } },
+      joyKeyUp: (e) => { if (e.key && e.key.indexOf('Arrow') === 0) { this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); this.tx('J,0,0'); } },
 
       dashEdit: s.dashEdit,
       dashToggle: () => set({ dashEdit: !s.dashEdit }),
@@ -2304,7 +2675,7 @@ void loop() {
       ptsA: ptsA, ptsB: ptsB,
       areaA: 'M0,102 L' + ptsA.split(' ').join(' L') + ' L326,102 Z',
       endAx: lastA[0], endAy: lastA[1],
-      uptime: uptime, pkts: (s.held || s.jActive) ? 24 : 4,
+      uptime: uptime, pkts: s.link === 'up' ? (this._rate || 0) : 0,
 
       swEdit: s.swEdit,
       swToggle: () => set({ swEdit: !s.swEdit }),
@@ -2317,12 +2688,12 @@ void loop() {
       swCards: swCards, sliders: sliders, ed2: ed2, swSegs: swSegs, swLog: s.swLog,
       onText: s.swN > 0 ? onCount + ' of ' + s.swN + ' ON' : 'No switches',
       hasSwitches: s.swN > 0, hasSliders: s.slN > 0, swEmpty: s.swN === 0 && s.slN === 0,
-      allOff: () => set({ sw: [false, false, false, false, false, false, false, false], swLog: 'ALL V=0' }),
+      allOff: () => { set({ sw: [false, false, false, false, false, false, false, false], swLog: 'ALL V=0' }); s.swCfg.slice(0, s.swN).forEach((c) => this.tx('V' + (c.pin || '0') + '=0')); },
 
       svN: s.svN, svRows: svRows, arm: arm, svLog: s.svLog,
       svMinus: () => set({ svN: clamp(this.st().svN - 1, 1, 6) }), svPlus: () => set({ svN: clamp(this.st().svN + 1, 1, 6) }),
-      svCenter: () => set({ sv: [90, 90, 90, 90, 90, 90], svLog: 'HOME 90' }),
-      svRandom: () => set({ sv: [0, 1, 2, 3, 4, 5].map(() => 20 + Math.floor(Math.random() * 140)), svLog: 'POSE RND' }),
+      svCenter: () => { set({ sv: [90, 90, 90, 90, 90, 90], svLog: 'HOME 90' }); for (let i = 0; i < s.svN; i++) { this.txOnce('sv' + i, 'S' + (i + 1) + '=90'); } },
+      svRandom: () => { const v = [0, 1, 2, 3, 4, 5].map(() => 20 + Math.floor(Math.random() * 140)); set({ sv: v, svLog: 'POSE RND' }); for (let i = 0; i < s.svN; i++) { this.txOnce('sv' + i, 'S' + (i + 1) + '=' + v[i]); } },
 
       dots: dots, ringLabels: ringLabels, radarInfo: radarInfo, dirs: dirs,
       wedge1: this.wedge(s.ra - 30, s.ra), wedge2: this.wedge(s.ra - 60, s.ra - 30), wedge3: this.wedge(s.ra - 90, s.ra - 60),
@@ -2330,7 +2701,7 @@ void loop() {
       rangeSegs: rangeSegs, rateSegs: rateSegs,
       radarRun: s.rrun, runLabel: s.rrun ? 'Pause' : 'Run',
       runToggle: () => set({ rrun: !s.rrun }),
-      frontLabel: dF < 45 ? 'OBSTACLE' : dF < 80 ? 'CAUTION' : 'CLEAR', frontColor: stCol(dF), frontBg: 'rgba(' + stRgb(dF) + ',0.14)'
+      frontLabel: dF == null ? 'NO DATA' : dF < 45 ? 'OBSTACLE' : dF < 80 ? 'CAUTION' : 'CLEAR', frontColor: stCol(dF), frontBg: 'rgba(' + stRgb(dF) + ',0.14)'
     };
   }
 }
