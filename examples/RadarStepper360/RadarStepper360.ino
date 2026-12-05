@@ -10,7 +10,7 @@
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>
 
-RafidEspBluetooth link("ESP32-RADAR");
+RafidEspBluetooth phoneLink("ESP32-RADAR");
 RafidEspApp app;
 
 const int TRIG = 12, ECHO = 33;
@@ -29,7 +29,7 @@ void setup() {
   pinMode(ECHO, INPUT);
   app.stepperBegin(26, 27, 14);
   app.stepperConfig(200, 16, 30, 200);       // gentle: 30 rpm
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

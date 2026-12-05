@@ -9,7 +9,7 @@
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>             // or rafidespapp_wifi.h / rafidespapp_ble.h
 
-RafidEspBluetooth link("ESP32-CAR");
+RafidEspBluetooth phoneLink("ESP32-CAR");
 RafidEspApp app;
 RafidEspEvery every500ms(500);
 
@@ -32,7 +32,7 @@ void setup() {
   app.mapSwitch(2, 17);
   app.mapSwitch(3, 18, false);               // active low relay board: on = LOW
   app.onVirtual(onVirtual);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

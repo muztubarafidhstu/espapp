@@ -8,7 +8,7 @@
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>
 
-RafidEspBluetooth link("ESP32-ARM");
+RafidEspBluetooth phoneLink("ESP32-ARM");
 RafidEspApp app;
 
 const int SERVO_COUNT = 4;
@@ -25,7 +25,7 @@ void setup() {
     servos[i].write(90);                                   // start in the middle
   }
   app.onServo(onServo);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

@@ -11,7 +11,7 @@
       #include <rafidespapp.h>
       #include <rafidespapp_bluetooth.h>
 
-      RafidEspBluetooth link("ESP32-CAR");
+      RafidEspBluetooth phoneLink("ESP32-CAR");
       RafidEspApp app;
 
       void drive(int left, int right) {
@@ -20,7 +20,7 @@
 
       void setup() {
         app.onDrive(drive);
-        app.begin(link);
+        app.begin(phoneLink);
       }
       void loop() { app.update(); }
 

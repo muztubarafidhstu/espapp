@@ -12,7 +12,7 @@
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>
 
-RafidEspBluetooth link("ESP32-STEPPER");
+RafidEspBluetooth phoneLink("ESP32-STEPPER");
 RafidEspApp app;
 RafidEspEvery every1s(1000);
 
@@ -20,7 +20,7 @@ void setup() {
   Serial.begin(115200);
   app.stepperBegin(26, 27, 14);              // STEP, DIR, EN
   app.stepperConfig(200, 16, 60, 300);       // 200 steps/rev motor, 1/16 microstep, 60 rpm, 300 rpm per second
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

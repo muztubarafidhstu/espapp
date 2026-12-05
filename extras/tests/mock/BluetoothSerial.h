@@ -7,7 +7,12 @@ class BluetoothSerial : public Stream {
  public:
   BluetoothSerial() { lastBt() = this; }
   std::string rx, tx; bool client = false; bool started = false;
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  struct BTStatus { bool ok; explicit operator bool() const { return ok; } };   // core 3.x
+  BTStatus begin(const char*) { started = true; return BTStatus{true}; }
+#else
   bool begin(const char*) { started = true; return true; }
+#endif
   bool hasClient() { return client; }
   size_t write(uint8_t c) override { tx.push_back((char)c); return 1; }
   int available() override { return (int)rx.size(); }

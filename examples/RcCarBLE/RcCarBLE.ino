@@ -8,7 +8,7 @@
 #include <rafidespapp_ble.h>
 #include <rafidespapp_motor.h>
 
-RafidEspBLE link("ESP32-CAR");
+RafidEspBLE phoneLink("ESP32-CAR");
 RafidEspApp app;
 RafidEspMotor left, right;
 
@@ -21,7 +21,7 @@ void setup() {
   left.begin(25, 26, 27);
   right.begin(14, 12, 13);
   app.onDrive(drive);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

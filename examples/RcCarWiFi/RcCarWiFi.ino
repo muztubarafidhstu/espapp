@@ -12,7 +12,7 @@
 #include <rafidespapp_wifi.h>
 #include <rafidespapp_motor.h>
 
-RafidEspWiFi link("ESP32-CAR AP", "12345678");   // password of 8 or more characters
+RafidEspWiFi phoneLink("ESP32-CAR AP", "12345678");   // password of 8 or more characters
 RafidEspApp app;
 RafidEspMotor left, right;
 
@@ -26,7 +26,7 @@ void setup() {
   left.begin(25, 26, 27);
   right.begin(14, 12, 13);
   app.onDrive(drive);
-  if (!app.begin(link)) Serial.println("Wi-Fi failed to start");
+  if (!app.begin(phoneLink)) Serial.println("Wi-Fi failed to start");
 }
 
 void loop() {

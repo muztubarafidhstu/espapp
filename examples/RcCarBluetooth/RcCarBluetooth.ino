@@ -13,7 +13,7 @@
 #include <rafidespapp_bluetooth.h>
 #include <rafidespapp_motor.h>
 
-RafidEspBluetooth link("ESP32-CAR");     // the name the phone sees
+RafidEspBluetooth phoneLink("ESP32-CAR");     // the name the phone sees
 RafidEspApp app;
 RafidEspMotor left, right;
 
@@ -27,7 +27,7 @@ void setup() {
   left.begin(25, 26, 27);                  // PWM, IN1, IN2
   right.begin(14, 12, 13);
   app.onDrive(drive);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

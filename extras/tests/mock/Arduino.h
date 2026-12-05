@@ -6,6 +6,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string>
+#include <unistd.h>                              // like the real core: declares int link(const char*, const char*),
+                                                 // so a sketch object named "link" fails here too
 #define HIGH 1
 #define LOW 0
 #define OUTPUT 1

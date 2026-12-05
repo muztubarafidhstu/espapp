@@ -4,7 +4,7 @@
   Works on the original ESP32 only (WROOM / WROVER). The S3, C3 and C6 chips have no
   Bluetooth Classic: use rafidespapp_wifi.h or rafidespapp_ble.h there.
 
-      RafidEspBluetooth link("ESP32-CAR");     // the name the app shows in its device list
+      RafidEspBluetooth phoneLink("ESP32-CAR");     // the name the app shows in its device list
 */
 #pragma once
 #include <BluetoothSerial.h>
@@ -14,7 +14,7 @@ class RafidEspBluetooth : public RafidEspLink {
  public:
   explicit RafidEspBluetooth(const char* deviceName = "ESP32-CAR") : name_(deviceName) {}
 
-  bool begin() override { return bt_.begin(name_); }
+  bool begin() override { return bt_.begin(name_) ? true : false; }   // core 3.x returns BTStatus
 
   bool readLine(char* out, size_t max) override {
     int guard = 128;                                          // bytes per call

@@ -5,7 +5,7 @@
   the ESP32 board package. Every command must end with a newline, because the phone may
   split a long line over several BLE writes.
 
-      RafidEspBLE link("ESP32-CAR");
+      RafidEspBLE phoneLink("ESP32-CAR");
 
   Service  6E400001-B5A3-F393-E0A9-E50E24DCCA9E
   Phone writes to   6E400002-...    ESP notifies on   6E400003-...

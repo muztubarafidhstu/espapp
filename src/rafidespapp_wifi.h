@@ -6,11 +6,11 @@
   Access point mode (default): the ESP makes its own Wi-Fi network. Join it with the phone,
   then connect the app to  ws://192.168.4.1:81
 
-      RafidEspWiFi link("ESP32-CAR AP", "12345678");   // password 8+ characters, or leave it out for an open network
+      RafidEspWiFi phoneLink("ESP32-CAR AP", "12345678");   // password 8+ characters, or leave it out for an open network
 
   Router mode: the ESP joins your Wi-Fi. The address is printed on Serial.
 
-      RafidEspWiFi link("MyRouter", "routerPassword", true);
+      RafidEspWiFi phoneLink("MyRouter", "routerPassword", true);
 */
 #pragma once
 #include <WiFi.h>

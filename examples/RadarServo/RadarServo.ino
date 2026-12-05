@@ -9,7 +9,7 @@
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>
 
-RafidEspBluetooth link("ESP32-RADAR");
+RafidEspBluetooth phoneLink("ESP32-RADAR");
 RafidEspApp app;
 RafidEspEvery everyStep(40);               // one reading every 40 ms
 Servo servo;
@@ -28,7 +28,7 @@ void setup() {
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);
   servo.attach(SERVO_PIN);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {

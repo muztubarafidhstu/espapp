@@ -1,12 +1,12 @@
 # RafidEspApp
 
-An Arduino library for the **ESP Control** phone app (this package is only the ESP side; the app is separate). Install it, include it, and your ESP32 understands everything the app sends: RC car buttons and joystick, switches and sliders, servo arm, stepper page, and it can send sensor values back to the live dashboard and the radar.
+An Arduino library for the **ESP Control** phone app. This repository holds both: the library at the top level, and the Android app in [`android/`](android/). Download the APK and the library zip from [Releases](https://github.com/muztubarafidhstu/espapp/releases). Install it, include it, and your ESP32 understands everything the app sends: RC car buttons and joystick, switches and sliders, servo arm, stepper page, and it can send sensor values back to the live dashboard and the radar.
 
 ```cpp
 #include <rafidespapp.h>
 #include <rafidespapp_bluetooth.h>
 
-RafidEspBluetooth link("ESP32-CAR");
+RafidEspBluetooth phoneLink("ESP32-CAR");
 RafidEspApp app;
 
 void drive(int left, int right) {      // -100 .. 100, already ramped by the app's acceleration / deceleration
@@ -15,7 +15,7 @@ void drive(int left, int right) {      // -100 .. 100, already ramped by the app
 
 void setup() {
   app.onDrive(drive);
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() { app.update(); }
@@ -56,14 +56,14 @@ Bluetooth Classic and BLE come with the esp32 board package.
 
 ## Choosing a link
 
-Include **one** link header and make one link object. The rest of your sketch is the same whichever you pick.
+Include **one** link header and make one link object. Name it anything except `link`: the ESP32 core already has a function called `link`, so `RafidEspBluetooth link(...)` does not compile. The rest of your sketch is the same whichever you pick.
 
 | Link | Header | Class | Boards | In the app |
 |---|---|---|---|---|
-| Bluetooth Classic | `rafidespapp_bluetooth.h` | `RafidEspBluetooth link("name")` | **Original ESP32 only** (WROOM, WROVER). The S3, C3 and C6 have no Bluetooth Classic | Connection chip, choose Bluetooth, tap the name |
-| Bluetooth LE | `rafidespapp_ble.h` | `RafidEspBLE link("name")` | Any ESP32 with BLE (original, S3, C3, C6) | Connection chip, choose Bluetooth (BLE), tap the name |
-| Wi-Fi (own network) | `rafidespapp_wifi.h` | `RafidEspWiFi link("ssid", "password")` | Any ESP32 | Join the ESP's Wi-Fi, then connect to `ws://192.168.4.1:81` |
-| Wi-Fi (your router) | `rafidespapp_wifi.h` | `RafidEspWiFi link("router", "pass", true)` | Any ESP32 | Connect to the address printed on Serial |
+| Bluetooth Classic | `rafidespapp_bluetooth.h` | `RafidEspBluetooth phoneLink("name")` | **Original ESP32 only** (WROOM, WROVER). The S3, C3 and C6 have no Bluetooth Classic | Connection chip, Classic, tap the name |
+| Bluetooth LE | `rafidespapp_ble.h` | `RafidEspBLE phoneLink("name")` | Any ESP32 with BLE (original, S3, C3, C6) | Connection chip, BLE, Scan, tap the name |
+| Wi-Fi (own network) | `rafidespapp_wifi.h` | `RafidEspWiFi phoneLink("ssid", "password")` | Any ESP32 | Join the ESP's Wi-Fi, then connection chip, Wi-Fi, tap `ws://192.168.4.1:81` |
+| Wi-Fi (your router) | `rafidespapp_wifi.h` | `RafidEspWiFi phoneLink("router", "pass", true)` | Any ESP32 | Connection chip, Wi-Fi, type the address printed on Serial and tap Add |
 
 The Wi-Fi password must be 8 characters or longer, or leave it out for an open network.
 
@@ -77,7 +77,7 @@ All of this is on one object: `RafidEspApp app;`
 
 | Call | What it does |
 |---|---|
-| `bool begin(link)` | Starts the link. Call once in `setup()`. Returns `false` if the link could not start |
+| `bool begin(phoneLink)` | Starts the link. Call once in `setup()`. Returns `false` if the link could not start |
 | `void update()` | Call in `loop()`, as often as you can. Reads commands, runs the ramp, the stepper and the failsafe |
 | `void handleLine("F,60")` | Feed a command yourself, for testing |
 
@@ -201,6 +201,8 @@ One text line per action, ending in a newline.
 | `ACC,70` `DEC,40` | Acceleration and deceleration setting, 0 to 100 |
 | `V3=1`, `V12=40` | Virtual pin 3 on, slider on pin 12 at 40 |
 | `S2=120` | Servo 2 to 120 degrees |
+| `V20=1` `V21=1` | Lights and Horn on the app's Buttons page (virtual pins 20 and 21) |
+| `PING,123` | Latency check, once a second. The library answers `PONG,123` itself and does not count it as a drive command |
 | `ST,CFG,200,16,60,300,0,1` | Stepper: steps per rev, microstep, rpm, acceleration rpm/s, invert, hold |
 | `ST,RUN,60` `ST,STOP` `ST,MOVE,-45` `ST,GOTO,90` `ST,ZERO` `ST,EN,1` | Stepper commands |
 
@@ -210,11 +212,13 @@ One text line per action, ending in a newline.
 | `D2=1` | Digital gauge D2 |
 | `STP,123.45` | Stepper angle |
 | `RAD,90,57` | Radar: angle 90, distance 57 cm |
+| `PONG,123` | Answer to `PING,123` (sent by the library) |
 
 ## Troubleshooting
 
 | Problem | Try |
 |---|---|
+| `'RafidEspBluetooth link' redeclared as different kind of entity` | Rename the object, for example `RafidEspBluetooth phoneLink("ESP32-CAR")`, and use `app.begin(phoneLink)` |
 | `BluetoothSerial.h: No such file` | The selected board has no Bluetooth Classic (S3, C3, C6). Use `RafidEspBLE` or `RafidEspWiFi` |
 | Sketch too big with Bluetooth | Tools > Partition Scheme > Huge APP |
 | The car runs a moment after I let go | That is the deceleration. Lower it in the app (Drive tuning sheet) or call `setDecel(100)` |
@@ -228,18 +232,16 @@ One text line per action, ending in a newline.
 
 The core logic (parser, ramp timing, failsafe, stepper step counts and timing, and every example sketch) is tested on a PC against a simulated Arduino clock, with stand-ins for the ESP32 Bluetooth, BLE, Wi-Fi and servo libraries. Run them with `sh extras/tests/run_tests.sh`.
 
-The adapters (`RafidEspBluetooth`, `RafidEspBLE`, `RafidEspWiFi`) have **not yet been compiled against the real ESP32 core** and have not been tried on a real board. If one fails to compile or connect, please report the exact error message, the board and the core version, and it will be fixed.
+On every push, GitHub Actions also compiles every example against the real Espressif core, versions 2.0.17 and 3.x, for the ESP32 (all examples), the ESP32-S3 and the ESP32-C3 (the BLE and Wi-Fi examples), and runs `arduino-lint` with the Library Manager rules. It has not been tried on every board, so if something fails on yours, please report the exact error message, the board and the core version.
 
 ## Publishing (for the maintainer)
 
-To list the library in the Arduino IDE's Library Manager:
+This repository is already laid out as an Arduino library: `library.properties`, `src/` and `examples/` are at the top level, and `url=` points here.
 
-1. Make a public GitHub repository and upload the **contents** of this folder, so `library.properties` and `src/` sit at the top of the repository.
-2. In `library.properties`, change `url=` to the repository address.
-3. Create a release (tag) named `1.0.0`, the same as `version=` in `library.properties`. Raise both for every new release.
-4. Fork `arduino/library-registry`, add the repository address as one new line in `repositories.txt`, and open a pull request. A bot checks the library and comments if anything needs fixing.
+1. Create a release (tag) named `1.0.0`, the same as `version=` in `library.properties`. The workflow attaches `RafidEspApp.zip` and the APK to it. Raise both numbers for every new release.
+2. To list the library in the Arduino IDE's Library Manager, fork `arduino/library-registry`, add `https://github.com/muztubarafidhstu/espapp` as one new line in `repositories.txt`, and open a pull request. A bot checks the library and comments if anything needs fixing.
 
-Until it is listed, anyone can install it with **Sketch > Include Library > Add .ZIP Library** from the zip, or from the GitHub **Code > Download ZIP** button.
+Until it is listed, anyone can install it with **Sketch > Include Library > Add .ZIP Library** using `RafidEspApp.zip` from the release. (The GitHub **Code > Download ZIP** button also works, but that zip includes the Android app folder too.)
 
 ## Contact
 

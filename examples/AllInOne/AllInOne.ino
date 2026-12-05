@@ -9,7 +9,7 @@
 #include <rafidespapp_bluetooth.h>             // or rafidespapp_wifi.h / rafidespapp_ble.h
 #include <rafidespapp_motor.h>
 
-RafidEspBluetooth link("ESP32-CAR");
+RafidEspBluetooth phoneLink("ESP32-CAR");
 RafidEspApp app;
 RafidEspMotor left, right;
 Servo arm[2];
@@ -50,7 +50,7 @@ void setup() {
   app.setAccel(60);                          // starting values; the app's Drive tuning sheet changes them
   app.setDecel(50);
 
-  app.begin(link);
+  app.begin(phoneLink);
 }
 
 void loop() {
