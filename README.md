@@ -43,7 +43,7 @@ That is a complete RC car sketch. Connect the phone to "ESP32-CAR" and the butto
 3. **File > Examples > RafidEspApp** and open one, for example `RcCarBluetooth`.
 4. Pick your board (Tools > Board > esp32 > ESP32 Dev Module), upload, and connect from the app.
 
-Needs the **esp32 board package** by Espressif (Boards Manager), version 2.x or 3.x.
+Needs the **esp32 board package** by Espressif (Boards Manager), version 2.x, 3.x or 4.x. On 4.x the BLE link uses the new BLEStream class; nothing changes in your sketch.
 
 Extra libraries, only for the examples that use them (install from Library Manager):
 
@@ -295,7 +295,7 @@ One text line per action, ending in a newline.
 
 The core logic (parser, ramp timing, failsafe, stepper step counts and timing, and every example sketch on each board) is tested on a PC against a simulated Arduino clock, with stand-ins for the ESP32 Bluetooth, BLE, Wi-Fi and servo libraries. Run them with `sh extras/tests/run_tests.sh`.
 
-On every push, GitHub Actions also compiles the examples against the real Espressif core for the ESP32, ESP32-S3 and ESP32-C3, and runs `arduino-lint` with the Library Manager rules. It has not been tried on every board, so if something fails on yours, please report the exact error message, the board and the core version.
+On every push, GitHub Actions also compiles the examples against the real Espressif core (2.0.17, 3.3.13 and the latest 4.x) for the ESP32, ESP32-S3 and ESP32-C3, and runs `arduino-lint` with the Library Manager rules. It has not been tried on every board, so if something fails on yours, please report the exact error message, the board and the core version.
 
 ## Publishing (for the maintainer)
 

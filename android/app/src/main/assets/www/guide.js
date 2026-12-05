@@ -149,7 +149,7 @@ void loop() {
           H(`Install`),
           O([
             `Arduino IDE: Sketch > Include Library > Add .ZIP Library, then pick RafidEspApp.zip. Do not unzip it first.`,
-            `You need the esp32 board package by Espressif, version 2.x or 3.x.`,
+            `You need the esp32 board package by Espressif, version 2.x, 3.x or 4.x.`,
             `Extra libraries only if you use them: WebSockets by Markus Sattler (Wi-Fi link) and ESP32Servo by Kevin Harrington (servo and radar examples).`
           ]),
           H(`Include and choose a link`),
