@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ESPControl"
-include(":app")
+rootProject.name = "ESP Control"
+include ':app'
