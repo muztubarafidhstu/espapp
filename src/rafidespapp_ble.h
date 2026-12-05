@@ -2,7 +2,7 @@
   rafidespapp_ble.h - Bluetooth Low Energy link using the Nordic UART service.
 
   Works on any ESP32 with BLE (classic, S3, C3, C6) using the BLE library that comes with
-  the ESP32 board package. Every command must end with a newline, because the phone may
+  the ESP32 board package (old API on core 2.x/3.x, BLEStream on core 4.x). Every command must end with a newline, because the phone may
   split a long line over several BLE writes.
 
       RafidEspBLE phoneLink("ESP32-CAR");
@@ -11,15 +11,58 @@
   Phone writes to   6E400002-...    ESP notifies on   6E400003-...
 */
 #pragma once
-#include <BLEDevice.h>
-#include <BLEServer.h>
-#include <BLEUtils.h>
-#include <BLE2902.h>
+#include <Arduino.h>
 #include "rafidespapp_link.h"
 
 #define RAFIDESPAPP_NUS_SERVICE "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
 #define RAFIDESPAPP_NUS_RX      "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
 #define RAFIDESPAPP_NUS_TX      "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 4
+// esp32 core 4.x replaced the BLE library. Its BLEStream is a ready Nordic UART
+// server with the same service and characteristic UUIDs, so the phone app sees
+// no difference.
+#include <BLE.h>
+
+class RafidEspBLE : public RafidEspLink {
+ public:
+  explicit RafidEspBLE(const char* deviceName = "ESP32-CAR") : name_(deviceName) {}
+
+  bool begin() override { return ble_.begin(String(name_)) ? true : false; }
+
+  bool readLine(char* out, size_t max) override {
+    char buf[32];
+    size_t n = 0;
+    while (ble_.available() > 0) {
+      int c = ble_.read();
+      if (c < 0) break;
+      buf[n++] = (char)c;
+      if (n == sizeof(buf)) { q_.feed(buf, n); n = 0; }
+    }
+    if (n) q_.feed(buf, n);
+    return q_.pop(out, max);
+  }
+
+  void sendLine(const char* line) override {
+    if (!ble_.isConnected()) return;
+    ble_.write((const uint8_t*)line, strlen(line));
+    ble_.write((uint8_t)'\n');
+  }
+
+  bool connected() override { return ble_.isConnected(); }
+
+ private:
+  const char* name_;
+  BLEStream ble_;
+  RafidEspLineQueue q_;
+};
+
+#else  // esp32 core 2.x and 3.x
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
 
 class RafidEspBLE : public RafidEspLink, private BLEServerCallbacks, private BLECharacteristicCallbacks {
  public:
@@ -78,3 +121,5 @@ class RafidEspBLE : public RafidEspLink, private BLEServerCallbacks, private BLE
   RafidEspLineQueue q_;
   volatile uint8_t clients_ = 0;
 };
+
+#endif  // ESP_ARDUINO_VERSION_MAJOR
