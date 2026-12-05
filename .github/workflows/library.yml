@@ -77,6 +77,14 @@ jobs:
           enable-warnings-report: true
           cli-compile-flags: |
             - --warnings="default"
+      - name: Show the core's BLE library (to debug a missing header)
+        if: failure()
+        run: |
+          ls ~/.arduino15/packages/esp32/hardware/esp32/
+          ls ~/.arduino15/packages/esp32/hardware/esp32/*/libraries/
+          find ~/.arduino15/packages/esp32/hardware -iname 'BLEDevice.h' -o -iname 'library.properties' -path '*BLE*' | head
+          for f in $(find ~/.arduino15/packages/esp32/hardware -path '*libraries/BLE/library.properties'); do cat "$f"; done
+          find ~/.arduino15/packages/esp32/hardware -path '*libraries/BLE/src/*' | head -20
 
   zip:
     name: Library zip for Add .ZIP Library
