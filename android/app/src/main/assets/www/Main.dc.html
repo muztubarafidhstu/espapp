@@ -1,0 +1,2339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ESP Control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
+.d{font-family:'Chakra Petch',Barlow,system-ui,sans-serif}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.sc{scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position:relative;width:100%;height:100vh;overflow:hidden;background:#070b1f;color:#eef2ff;font-family:Barlow,system-ui,sans-serif;display:flex;flex-direction:column">
+
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
+<div aria-hidden="true" style="position:absolute;right:-110px;top:-90px;width:340px;height:340px;border-radius:50%;background:{{ blobA }};transform:translate({{ b1x }}px,{{ b1y }}px);pointer-events:none"></div>
+<div aria-hidden="true" style="position:absolute;left:-130px;bottom:70px;width:360px;height:360px;border-radius:50%;background:{{ blobB }};transform:translate({{ b2x }}px,{{ b2y }}px);pointer-events:none"></div>
+
+<div style="position:relative;z-index:2;height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 20px 4px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#22d3ee,#8b5cf6 55%,#ff3d9a);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(139,92,246,0.55)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"></path></svg>
+    </div>
+    <div style="line-height:1.05">
+      <div class="d" style="font-size:18px;font-weight:700;letter-spacing:0.02em;white-space:nowrap">ESP Control</div>
+      <div style="margin-top:2px;font-size:11px;color:#9aa8d0;white-space:nowrap">Remote for ESP32</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;min-width:0"><button type="button" onClick="{{ toggleSheet }}" aria-label="Connection settings" style="display:flex;align-items:center;gap:6px;min-width:0;max-width:132px;height:44px;padding:0 10px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:none;stroke:#67e8f9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ connIcon }}"></path></svg>
+    <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ connName }}</span>
+    <span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ connDot }};box-shadow:0 0 8px {{ connDot }}"></span>
+  </button>
+  <button type="button" aria-label="Settings and about" aria-pressed="{{ isSettings }}" onClick="{{ openSettings }}" style="flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:{{ gearBg }};border:1px solid {{ gearBorder }};color:{{ gearColor }}">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+  </button>
+  </div>
+</div>
+
+<div style="position:relative;z-index:2;flex:none;height:48px;margin:0 20px 8px;display:flex;gap:10px">
+  <div role="status" aria-label="Signal strength" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:16px;background:linear-gradient(135deg,rgba(163,230,53,0.14),rgba(255,255,255,0.04));border:1px solid rgba(163,230,53,0.42)">
+    <span style="display:block;line-height:1.1">
+      <span style="display:block;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">SIGNAL · {{ modeShort }}</span>
+      <span class="d" style="display:block;margin-top:2px;font-size:17px;font-weight:700;color:#ffffff">{{ rssiS }} <span style="font-size:11px;font-weight:500;color:#9aa8d0">dBm</span></span>
+    </span>
+    <span aria-hidden="true" style="display:flex;align-items:flex-end;gap:3px;height:24px">
+      <sc-for list="{{ sigBars }}" as="q" hint-placeholder-count="4">
+        <span style="width:5px;height:{{ q.h }}px;border-radius:2px;background:{{ q.bg }}"></span>
+      </sc-for>
+    </span>
+  </div>
+  <div role="status" aria-label="Latency" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:16px;background:linear-gradient(135deg,rgba(34,211,238,0.14),rgba(255,255,255,0.04));border:1px solid rgba(34,211,238,0.42)">
+    <span style="display:block;line-height:1.1">
+      <span style="display:block;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">LATENCY</span>
+      <span class="d" style="display:block;margin-top:2px;font-size:17px;font-weight:700;color:#ffffff">{{ ping }} <span style="font-size:11px;font-weight:500;color:#9aa8d0">ms</span></span>
+    </span>
+    <svg viewBox="0 0 56 24" width="56" height="24" aria-hidden="true" style="flex:none;display:block">
+      <polyline points="{{ sparkPts }}" style="fill:none;stroke:#22d3ee;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"></polyline>
+    </svg>
+  </div>
+</div>
+
+<div class="sc" style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden">
+
+<sc-if value="{{ isButtons }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:6px 20px 12px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">RC Car</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#22d3ee">Button control</div>
+    </div>
+    <button type="button" aria-label="Acceleration and deceleration settings" onClick="{{ openTune }}" style="display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:16px;background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.5);color:#a5f3fc">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5"></path></svg>
+      <span class="m" style="display:block;font-size:11px;font-weight:700;line-height:1.25;text-align:left"><span style="display:block">ACC {{ acc }}</span><span style="display:block">DEC {{ dec }}</span></span>
+    </button>
+  </div>
+
+  <div style="position:relative;flex:none;height:214px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03));border:1px solid rgba(255,255,255,0.12)">
+    <svg viewBox="0 0 350 214" width="100%" height="100%" aria-hidden="true" style="position:absolute;left:0;top:0">
+      <defs>
+        <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#22d3ee"></stop><stop offset="1" style="stop-color:#6366f1"></stop></linearGradient>
+        <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:#fde68a;stop-opacity:0.75"></stop><stop offset="1" style="stop-color:#fde68a;stop-opacity:0"></stop></linearGradient>
+        <linearGradient id="flameG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#fbbf24"></stop><stop offset="1" style="stop-color:#ff3d9a;stop-opacity:0"></stop></linearGradient>
+      </defs>
+      <rect x="40" y="0" width="3" height="214" style="fill:rgba(34,211,238,0.35)"></rect>
+      <rect x="307" y="0" width="3" height="214" style="fill:rgba(34,211,238,0.35)"></rect>
+      <g transform="{{ tilt }}">
+        <polygon points="143,44 155,44 172,2 126,2" style="fill:url(#beamG);opacity:{{ beamOp }}"></polygon>
+        <polygon points="195,44 207,44 224,2 178,2" style="fill:url(#beamG);opacity:{{ beamOp }}"></polygon>
+        <rect x="127" y="32" width="96" height="152" rx="34" style="fill:rgba(34,211,238,0.14)"></rect>
+        <rect x="124" y="128" width="14" height="34" rx="5" style="fill:#0b1226;stroke:#67e8f9;stroke-width:1.5"></rect>
+        <rect x="212" y="128" width="14" height="34" rx="5" style="fill:#0b1226;stroke:#67e8f9;stroke-width:1.5"></rect>
+        <rect x="124" y="50" width="14" height="34" rx="5" transform="{{ fwL }}" style="fill:#0b1226;stroke:#67e8f9;stroke-width:1.5"></rect>
+        <rect x="212" y="50" width="14" height="34" rx="5" transform="{{ fwR }}" style="fill:#0b1226;stroke:#67e8f9;stroke-width:1.5"></rect>
+        <rect x="135" y="36" width="80" height="140" rx="26" style="fill:url(#bodyG)"></rect>
+        <rect x="171" y="36" width="8" height="140" style="fill:rgba(255,255,255,0.30)"></rect>
+        <path d="M149 100 L201 100 L196 72 L154 72 Z" style="fill:#0b1226"></path>
+        <path d="M152 140 L198 140 L201 156 L149 156 Z" style="fill:#0b1226"></path>
+        <rect x="141" y="40" width="16" height="7" rx="3" style="fill:#fde68a;opacity:{{ lampOp }}"></rect>
+        <rect x="193" y="40" width="16" height="7" rx="3" style="fill:#fde68a;opacity:{{ lampOp }}"></rect>
+        <rect x="141" y="166" width="16" height="6" rx="3" style="fill:#ff5470;opacity:{{ tailOp }}"></rect>
+        <rect x="193" y="166" width="16" height="6" rx="3" style="fill:#ff5470;opacity:{{ tailOp }}"></rect>
+        <polygon points="160,178 190,178 175,210" style="fill:url(#flameG);opacity:{{ flameOp }}"></polygon>
+      </g>
+    </svg>
+    <sc-for list="{{ dashes }}" as="dd" hint-placeholder-count="10">
+      <div aria-hidden="true" style="position:absolute;left:{{ dd.x }}px;top:{{ dd.y }}px;width:5px;height:26px;border-radius:3px;background:rgba(255,255,255,0.20)"></div>
+    </sc-for>
+    <div style="position:absolute;left:16px;top:12px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">SPEED</div>
+      <div class="d" style="font-size:38px;font-weight:700;line-height:1;color:#ffffff">{{ speedPct }}<span style="font-size:18px;color:#67e8f9">%</span></div>
+      <div class="m" style="margin-top:4px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:{{ rampColor }}">{{ rampText }}</div>
+    </div>
+    <div class="m" style="position:absolute;right:16px;top:14px;font-size:12px;color:#9aa8d0">PWM {{ pwm }}/255</div>
+    <div class="m" style="position:absolute;left:14px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.12);font-size:12px;color:#a3e635">TX › {{ cmdBtn }}</div>
+    <div style="position:absolute;right:14px;bottom:12px;padding:5px 12px;border-radius:999px;background:#a78bfa;color:#04101f;font-weight:700;font-size:12px;letter-spacing:0.1em;opacity:{{ hornOp }}">BEEP</div>
+  </div>
+
+  <div style="display:flex;gap:14px">
+    <div style="width:240px;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:72px;gap:6px">
+      <sc-for list="{{ pad }}" as="c" hint-placeholder-count="9">
+        <div style="display:flex">
+          <sc-if value="{{ c.show }}" hint-placeholder-val="{{ true }}">
+            <button type="button" aria-label="{{ c.aria }}" onPointerDown="{{ c.down }}" onPointerUp="{{ c.up }}" onPointerLeave="{{ c.up }}" onPointerCancel="{{ c.up }}" onClick="{{ c.click }}" style="width:100%;height:100%;border-radius:{{ c.radius }};display:flex;align-items:center;justify-content:center;touch-action:none;background:{{ c.bg }};border:1px solid {{ c.border }};box-shadow:{{ c.shadow }};transform:scale({{ c.scale }});color:{{ c.ic }}">
+              <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="{{ c.icon }}"></path></svg>
+            </button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ acts }}" as="a" hint-placeholder-count="3">
+        <button type="button" onClick="{{ a.click }}" aria-pressed="{{ a.on }}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:20px;background:{{ a.bg }};border:1px solid {{ a.border }};box-shadow:{{ a.shadow }};color:{{ a.tc }}">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="fill:none;stroke:{{ a.ic }};stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ a.icon }}"></path></svg>
+          <span style="font-size:13px;font-weight:600">{{ a.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:12px 14px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">GEAR</span>
+      <span class="m" style="font-size:12px;color:#d6defa">{{ gearInfo }}</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <sc-for list="{{ gears }}" as="g" hint-placeholder-count="5">
+        <button type="button" aria-label="{{ g.aria }}" onClick="{{ g.click }}" style="flex:1;height:36px;border-radius:12px;background:{{ g.bg }};box-shadow:{{ g.glow }};color:{{ g.tc }};font-weight:700;font-size:14px">{{ g.n }}</button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isJoy }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:6px 20px 12px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">RC Car</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#ff3d9a">Joystick control</div>
+    </div>
+    <button type="button" aria-label="Acceleration and deceleration settings" onClick="{{ openTune }}" style="display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:16px;background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.5);color:#a5f3fc">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5"></path></svg>
+      <span class="m" style="display:block;font-size:11px;font-weight:700;line-height:1.25;text-align:left"><span style="display:block">ACC {{ acc }}</span><span style="display:block">DEC {{ dec }}</span></span>
+    </button>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <sc-for list="{{ reads }}" as="r" hint-placeholder-count="4">
+      <div style="flex:1;min-width:0;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">{{ r.k }}</div>
+        <div class="d" style="margin-top:2px;font-size:20px;font-weight:700;line-height:1.1;color:{{ r.c }}">{{ r.v }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <button type="button" aria-label="Joystick. Drag to drive, or use the arrow keys." onPointerDown="{{ joyDown }}" onPointerMove="{{ joyMove }}" onPointerUp="{{ joyUp }}" onPointerCancel="{{ joyUp }}" onKeyDown="{{ joyKey }}" onKeyUp="{{ joyKeyUp }}" style="position:relative;display:block;flex:none;width:300px;height:300px;margin:0 auto;border-radius:50%;touch-action:none;background:radial-gradient(circle,rgba(255,61,154,0.22),rgba(139,92,246,0.14) 55%,rgba(255,255,255,0.03) 72%);box-shadow:0 0 0 1px rgba(255,255,255,0.16),0 0 {{ baseGlow }}px rgba(255,61,154,0.38),inset 0 0 40px rgba(139,92,246,0.3)">
+    <svg viewBox="0 0 300 300" width="300" height="300" aria-hidden="true" style="position:absolute;left:0;top:0;pointer-events:none">
+      <circle cx="150" cy="150" r="138" style="fill:none;stroke:rgba(255,255,255,0.12);stroke-width:1"></circle>
+      <circle cx="150" cy="150" r="100" style="fill:none;stroke:rgba(255,61,154,0.4);stroke-width:1.5;stroke-dasharray:3 6"></circle>
+      <circle cx="150" cy="150" r="56" style="fill:none;stroke:rgba(139,92,246,0.4);stroke-width:1"></circle>
+      <line x1="150" y1="14" x2="150" y2="286" style="stroke:rgba(255,255,255,0.10)"></line>
+      <line x1="14" y1="150" x2="286" y2="150" style="stroke:rgba(255,255,255,0.10)"></line>
+      <line x1="150" y1="150" x2="{{ lx }}" y2="{{ ly }}" style="stroke:#ff3d9a;stroke-width:3;stroke-linecap:round;opacity:0.9"></line>
+      <text x="150" y="34" style="fill:#c4cdf0;font-size:12px;font-weight:600;text-anchor:middle">FWD</text>
+      <text x="150" y="274" style="fill:#c4cdf0;font-size:12px;font-weight:600;text-anchor:middle">BACK</text>
+      <text x="24" y="155" style="fill:#c4cdf0;font-size:12px;font-weight:600;text-anchor:middle">L</text>
+      <text x="276" y="155" style="fill:#c4cdf0;font-size:12px;font-weight:600;text-anchor:middle">R</text>
+    </svg>
+    <sc-for list="{{ joyTicks }}" as="k" hint-placeholder-count="36">
+      <span aria-hidden="true" style="position:absolute;left:{{ k.x }}px;top:{{ k.y }}px;width:2px;height:{{ k.len }}px;border-radius:1px;background:rgba(255,255,255,0.28);transform:rotate({{ k.rot }}deg)"></span>
+    </sc-for>
+    <span aria-hidden="true" style="position:absolute;left:calc(50% - 48px);top:calc(50% - 48px);display:block;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1e8,#ff3d9a 45%,#8b5cf6);box-shadow:0 0 {{ knobGlow }}px rgba(255,61,154,0.85),inset 0 -6px 14px rgba(0,0,0,0.35);transform:translate({{ kx }}px,{{ ky }}px);transition:{{ knobTrans }}">
+      <span style="position:absolute;left:22px;top:22px;display:block;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.55)"></span>
+    </span>
+  </button>
+
+  <div style="padding:12px 14px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{ motors }}" as="mo" hint-placeholder-count="2">
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span class="m" style="font-size:12px;color:#9aa8d0">{{ mo.name }}</span>
+          <span class="m" style="font-size:12px;color:#ffffff">{{ mo.val }}</span>
+        </div>
+        <div style="position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,0.08)">
+          <div style="position:absolute;top:0;bottom:0;left:{{ mo.left }};width:{{ mo.width }};border-radius:6px;background:{{ mo.bg }}"></div>
+          <div style="position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;background:rgba(255,255,255,0.55)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <sc-for list="{{ acts }}" as="a" hint-placeholder-count="3">
+      <button type="button" onClick="{{ a.click }}" aria-pressed="{{ a.on }}" style="flex:1;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:{{ a.bg }};border:1px solid {{ a.border }};box-shadow:{{ a.shadow }};color:{{ a.tc }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:{{ a.ic }};stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ a.icon }}"></path></svg>
+        <span style="font-size:13px;font-weight:600">{{ a.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ false }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:26px;line-height:1;font-weight:700">Live Dashboard</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#a3e635">Virtual pins · demo data</div>
+    </div>
+    <button type="button" onClick="{{ dashToggle }}" aria-pressed="{{ dashEdit }}" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:14px;background:{{ dashEditBg }};border:1px solid rgba(163,230,53,0.55);color:{{ dashEditColor }};font-weight:700;font-size:13px">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg>
+      <span>{{ dashEditLabel }}</span>
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <sc-for list="{{ gauges }}" as="g" hint-placeholder-count="4">
+      <button type="button" aria-label="{{ g.aria }}" onClick="{{ g.pick }}" style="position:relative;display:block;height:158px;padding:12px;border-radius:22px;text-align:left;background:{{ g.bg }};border:1px solid {{ g.border }};box-shadow:{{ g.shadow }}">
+        <span style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span style="min-width:0;font-size:13px;font-weight:600;color:#eef2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span>
+          <span class="m" style="flex:none;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:{{ g.pinBg }};color:{{ g.color }}">{{ g.pin }}</span>
+        </span>
+        <svg viewBox="0 0 120 90" width="100%" height="92" aria-hidden="true" style="display:block;margin-top:4px">
+          <path d="{{ g.track }}" style="fill:none;stroke:rgba(255,255,255,0.10);stroke-width:9;stroke-linecap:round"></path>
+          <path d="{{ g.arc }}" style="fill:none;stroke:{{ g.color }};stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 5px {{ g.color }})"></path>
+        </svg>
+        <span style="position:absolute;left:0;right:0;top:78px;text-align:center">
+          <span class="d" style="font-size:24px;font-weight:700;line-height:1;color:#ffffff">{{ g.valText }}</span>
+          <span style="font-size:11px;color:#9aa8d0">{{ g.unit }}</span>
+        </span>
+        <span class="m" style="position:absolute;left:14px;right:14px;bottom:9px;display:flex;justify-content:space-between;font-size:10px;color:#9aa8d0">
+          <span>{{ g.minT }}</span>
+          <span>{{ g.maxT }}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ dashEdit }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:24px;background:rgba(255,255,255,0.07);border:1px solid rgba(163,230,53,0.45)">
+    <div>
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">GAUGES SHOWN</div>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ counts }}" as="c" hint-placeholder-count="4">
+          <button type="button" class="d" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;height:44px;border-radius:14px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:18px">{{ c.n }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">GAUGE TO EDIT</div>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ gSel }}" as="c" hint-placeholder-count="4">
+          <button type="button" class="d" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;height:44px;border-radius:14px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:16px;border:1px solid rgba(255,255,255,0.14)">{{ c.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;min-width:0">
+        <label for="gName" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">NAME</label>
+        <input id="gName" type="text" maxlength="16" autocomplete="off" value="{{ ed.name }}" onChange="{{ ed.setName }}" onInput="{{ ed.setName }}" style="width:100%;height:44px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+      </div>
+      <div style="width:84px;flex:none">
+        <label for="gUnit" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">UNIT</label>
+        <input id="gUnit" type="text" maxlength="5" autocomplete="off" value="{{ ed.unit }}" onChange="{{ ed.setUnit }}" onInput="{{ ed.setUnit }}" style="width:100%;height:44px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">VIRTUAL PIN · DIGITAL</div>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ dPins }}" as="p" hint-placeholder-count="5">
+          <button type="button" class="m" aria-pressed="{{ p.on }}" onClick="{{ p.click }}" style="flex:1;height:44px;border-radius:14px;background:{{ p.bg }};color:{{ p.color }};font-weight:700;font-size:14px">{{ p.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">VIRTUAL PIN · ANALOG</div>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ aPins }}" as="p" hint-placeholder-count="4">
+          <button type="button" class="m" aria-pressed="{{ p.on }}" onClick="{{ p.click }}" style="flex:1;height:44px;border-radius:14px;background:{{ p.bg }};color:{{ p.color }};font-weight:700;font-size:14px">{{ p.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;min-width:0">
+        <label for="gMin" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">MIN</label>
+        <input id="gMin" type="text" inputmode="decimal" maxlength="8" autocomplete="off" value="{{ ed.min }}" onChange="{{ ed.setMin }}" onInput="{{ ed.setMin }}" style="width:100%;height:44px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+      </div>
+      <div style="flex:1;min-width:0">
+        <label for="gMax" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">MAX</label>
+        <input id="gMax" type="text" inputmode="decimal" maxlength="8" autocomplete="off" value="{{ ed.max }}" onChange="{{ ed.setMax }}" onInput="{{ ed.setMax }}" style="width:100%;height:44px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+      </div>
+    </div>
+    <div style="font-size:12px;line-height:1.4;color:#9aa8d0">Analog pins read between MIN and MAX. Digital pins show HIGH or LOW.</div>
+  </div>
+  </sc-if>
+
+  <div style="padding:14px;border-radius:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">LAST 5 S</span>
+      <span style="display:flex;gap:12px;min-width:0;font-size:11px;font-weight:600">
+        <span style="color:#22d3ee;white-space:nowrap">● <span>{{ legendA }}</span></span>
+        <span style="color:#ff7ab8;white-space:nowrap;opacity:{{ line2Op }}">● <span>{{ legendB }}</span></span>
+      </span>
+    </div>
+    <svg viewBox="0 0 326 110" width="100%" height="110" aria-hidden="true" style="display:block">
+      <defs>
+        <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22d3ee;stop-opacity:0.38"></stop><stop offset="1" style="stop-color:#22d3ee;stop-opacity:0"></stop></linearGradient>
+      </defs>
+      <line x1="0" y1="6" x2="326" y2="6" style="stroke:rgba(255,255,255,0.10)"></line>
+      <line x1="0" y1="54" x2="326" y2="54" style="stroke:rgba(255,255,255,0.10)"></line>
+      <line x1="0" y1="102" x2="326" y2="102" style="stroke:rgba(255,255,255,0.16)"></line>
+      <text x="2" y="18" style="fill:#9aa8d0;font-size:10px">max</text>
+      <text x="2" y="66" style="fill:#9aa8d0;font-size:10px">mid</text>
+      <text x="2" y="98" style="fill:#9aa8d0;font-size:10px">min</text>
+      <path d="{{ areaA }}" style="fill:url(#areaG)"></path>
+      <polyline points="{{ ptsB }}" style="fill:none;stroke:#ff3d9a;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:{{ line2Op }}"></polyline>
+      <polyline points="{{ ptsA }}" style="fill:none;stroke:#22d3ee;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"></polyline>
+      <circle cx="{{ endAx }}" cy="{{ endAy }}" r="4" style="fill:#22d3ee"></circle>
+    </svg>
+    <div style="margin-top:4px;font-size:11px;color:#9aa8d0">Gauge 1 and 2, each scaled between its own min and max</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <div style="padding:14px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">UPTIME</div>
+      <div class="m" style="margin-top:6px;font-size:18px;font-weight:700;color:#ffffff">{{ uptime }}</div>
+    </div>
+    <div style="padding:14px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">PACKETS</div>
+      <div class="m" style="margin-top:6px;font-size:18px;font-weight:700;color:#fbbf24">{{ pkts }} pkt/s</div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSw }}" hint-placeholder-val="{{ false }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">Control Switch</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#fbbf24">Virtual pin outputs</div>
+    </div>
+    <button type="button" onClick="{{ swToggle }}" aria-pressed="{{ swEdit }}" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:14px;background:{{ swEditBg }};border:1px solid rgba(251,191,36,0.55);color:{{ swEditColor }};font-weight:700;font-size:13px">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg>
+      <span>{{ swEditLabel }}</span>
+    </button>
+  </div>
+
+  <sc-if value="{{ swEdit }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:24px;background:rgba(255,255,255,0.07);border:1px solid rgba(251,191,36,0.5)">
+    <div style="display:flex;gap:12px">
+      <div style="flex:1;min-width:0">
+        <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">ON/OFF SWITCHES</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <button type="button" aria-label="Fewer switches" onClick="{{ swMinus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14"></path></svg>
+          </button>
+          <span class="d" style="font-size:26px;font-weight:700">{{ swN }}</span>
+          <button type="button" aria-label="More switches" onClick="{{ swPlus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14M12 5v14"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">LINEAR SLIDERS</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <button type="button" aria-label="Fewer sliders" onClick="{{ slMinus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14"></path></svg>
+          </button>
+          <span class="d" style="font-size:26px;font-weight:700">{{ slN }}</span>
+          <button type="button" aria-label="More sliders" onClick="{{ slPlus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14M12 5v14"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{ ed2.has }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:{{ ed2.color }}">EDITING · {{ ed2.title }}</div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;min-width:0">
+          <label for="swName" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">NAME</label>
+          <input id="swName" type="text" maxlength="16" autocomplete="off" value="{{ ed2.name }}" onChange="{{ ed2.setName }}" onInput="{{ ed2.setName }}" style="width:100%;height:44px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+        </div>
+        <div style="width:96px;flex:none">
+          <label for="swPin" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">VIRTUAL PIN</label>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="m" style="font-size:18px;font-weight:700;color:{{ ed2.color }}">V</span>
+            <input id="swPin" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="{{ ed2.pin }}" onChange="{{ ed2.setPin }}" onInput="{{ ed2.setPin }}" style="width:100%;min-width:0;height:44px;padding:0 10px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:15px">
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+    <div style="font-size:12px;line-height:1.4;color:#9aa8d0">Tap a switch or slider below to rename it or change its virtual pin. Tap Done to use them.</div>
+  </div>
+  </sc-if>
+
+  <div style="padding:14px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span class="d" style="font-size:18px;font-weight:700">{{ onText }}</span>
+      <button type="button" onClick="{{ allOff }}" style="height:34px;padding:0 12px;border-radius:12px;background:rgba(255,84,112,0.14);border:1px solid rgba(255,84,112,0.55);color:#ff8a9d;font-weight:700;font-size:12px;letter-spacing:0.06em">ALL OFF</button>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:10px">
+      <sc-for list="{{ swSegs }}" as="sg" hint-placeholder-count="6">
+        <span style="flex:1;height:8px;border-radius:4px;background:{{ sg.bg }};box-shadow:{{ sg.glow }}"></span>
+      </sc-for>
+    </div>
+    <div class="m" style="font-size:12px;color:#a3e635">TX › {{ swLog }}</div>
+  </div>
+
+  <sc-if value="{{ hasSwitches }}" hint-placeholder-val="{{ true }}">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <sc-for list="{{ swCards }}" as="c" hint-placeholder-count="6">
+      <button type="button" role="switch" aria-checked="{{ c.on }}" aria-label="{{ c.name }}" onClick="{{ c.click }}" style="display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;height:118px;padding:14px;border-radius:22px;text-align:left;background:{{ c.bg }};border:1px solid {{ c.border }};box-shadow:{{ c.shadow }}">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:{{ c.iconBg }};color:{{ c.iconColor }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ c.icon }}"></path></svg>
+          </span>
+          <span style="width:46px;height:26px;border-radius:13px;padding:3px;display:flex;justify-content:{{ c.jc }};background:{{ c.track }}">
+            <span style="width:20px;height:20px;border-radius:50%;background:{{ c.knob }}"></span>
+          </span>
+        </div>
+        <div>
+          <div class="d" style="font-size:17px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+            <span class="m" style="font-size:11px;color:#9aa8d0">{{ c.meta }}</span>
+            <span class="m" style="font-size:12px;font-weight:700;color:{{ c.stateColor }}">{{ c.state }}</span>
+          </div>
+        </div>
+      </button>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ hasSliders }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <sc-for list="{{ sliders }}" as="sl" hint-placeholder-count="2">
+      <div style="padding:10px 14px 6px;border-radius:22px;background:{{ sl.bg }};border:1px solid {{ sl.border }};box-shadow:{{ sl.shadow }}">
+        <button type="button" onClick="{{ sl.pick }}" style="width:100%;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0">
+            <span style="min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sl.name }}</span>
+            <span class="m" style="flex:none;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:{{ sl.pinBg }};color:{{ sl.color }}">{{ sl.meta }}</span>
+          </span>
+          <span class="d" style="flex:none;font-size:20px;font-weight:700;color:{{ sl.color }}">{{ sl.valText }}</span>
+        </button>
+        <button type="button" role="slider" aria-label="{{ sl.aria }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ sl.val }}" onPointerDown="{{ sl.down }}" onPointerMove="{{ sl.move }}" onPointerUp="{{ sl.up }}" onPointerCancel="{{ sl.up }}" onKeyDown="{{ sl.key }}" style="position:relative;display:block;width:100%;height:44px;touch-action:none">
+          <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+          <span style="position:absolute;left:0;top:17px;height:10px;width:{{ sl.fillW }};border-radius:5px;background:{{ sl.color }};box-shadow:0 0 12px {{ sl.color }}"></span>
+          <span style="position:absolute;top:8px;left:{{ sl.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ sl.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ swEmpty }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:18px;border-radius:22px;border:1px dashed rgba(255,255,255,0.25);font-size:14px;line-height:1.4;color:#c4cdf0">Nothing is shown. Tap Edit, then use + to add switches or sliders.</div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isServo }}" hint-placeholder-val="{{ false }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">Servo Arm</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#60a5fa">Joint control</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button type="button" aria-label="Fewer servos" onClick="{{ svMinus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14"></path></svg>
+      </button>
+      <span style="min-width:44px;text-align:center">
+        <span class="d" style="display:block;font-size:22px;font-weight:700;line-height:1">{{ svN }}</span>
+        <span style="display:block;margin-top:2px;font-size:10px;font-weight:600;letter-spacing:0.1em;color:#9aa8d0">SERVOS</span>
+      </span>
+      <button type="button" aria-label="More servos" onClick="{{ svPlus }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.4;stroke-linecap:round"><path d="M5 12h14M12 5v14"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div style="position:relative;flex:none;height:210px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(96,165,250,0.12),rgba(255,255,255,0.03));border:1px solid rgba(255,255,255,0.12)">
+    <svg viewBox="0 0 350 210" width="100%" height="100%" aria-hidden="true" style="position:absolute;left:0;top:0">
+      <defs>
+        <linearGradient id="linkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#60a5fa"></stop><stop offset="1" style="stop-color:#8b5cf6"></stop></linearGradient>
+      </defs>
+      <line x1="0" y1="196" x2="350" y2="196" style="stroke:rgba(255,255,255,0.18);stroke-width:2"></line>
+      <rect x="56" y="184" width="88" height="12" rx="5" style="fill:#1d2a5c;stroke:#60a5fa;stroke-width:1.5"></rect>
+      <rect x="86" y="166" width="28" height="20" rx="5" style="fill:#16205a;stroke:#60a5fa;stroke-width:1.5"></rect>
+      <g transform="{{ arm.t1 }}" style="opacity:{{ arm.o1 }}">
+        <rect x="-10" y="-10" width="90" height="20" rx="10" style="fill:url(#linkG)"></rect>
+        <circle cx="0" cy="0" r="11" style="fill:#0b1226;stroke:#a5c8ff;stroke-width:3"></circle>
+        <g transform="{{ arm.t2 }}" style="opacity:{{ arm.o2 }}">
+          <rect x="-10" y="-10" width="82" height="20" rx="10" style="fill:url(#linkG)"></rect>
+          <circle cx="0" cy="0" r="11" style="fill:#0b1226;stroke:#a5c8ff;stroke-width:3"></circle>
+          <g transform="{{ arm.t3 }}" style="opacity:{{ arm.o3 }}">
+            <rect x="-8" y="-8" width="46" height="16" rx="8" style="fill:url(#linkG)"></rect>
+            <circle cx="0" cy="0" r="9" style="fill:#0b1226;stroke:#a5c8ff;stroke-width:3"></circle>
+            <g transform="translate(34 0)" style="opacity:{{ arm.o4 }}">
+              <rect x="0" y="{{ arm.fy1 }}" width="20" height="6" rx="3" style="fill:#a3e635"></rect>
+              <rect x="0" y="{{ arm.fy2 }}" width="20" height="6" rx="3" style="fill:#a3e635"></rect>
+            </g>
+          </g>
+        </g>
+      </g>
+      <circle cx="300" cy="50" r="32" style="fill:rgba(96,165,250,0.10);stroke:rgba(96,165,250,0.65);stroke-width:1.5"></circle>
+      <circle cx="300" cy="50" r="18" style="fill:none;stroke:rgba(255,255,255,0.12);stroke-width:1"></circle>
+      <line x1="300" y1="50" x2="{{ arm.bx }}" y2="{{ arm.by }}" style="stroke:#60a5fa;stroke-width:3;stroke-linecap:round"></line>
+      <circle cx="300" cy="50" r="4" style="fill:#60a5fa"></circle>
+    </svg>
+    <div class="d" style="position:absolute;left:258px;top:88px;width:84px;text-align:center;font-size:13px;font-weight:600;color:#a5c8ff">BASE {{ arm.baseDeg }}°</div>
+    <div class="m" style="position:absolute;left:14px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.12);font-size:12px;color:#a3e635">TX › {{ svLog }}</div>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <button type="button" onClick="{{ svCenter }}" style="flex:1;height:46px;border-radius:16px;background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.55);color:#bfdbfe;font-weight:700;font-size:14px">Center all</button>
+    <button type="button" onClick="{{ svRandom }}" style="flex:1;height:46px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#eef2ff;font-weight:700;font-size:14px">Random pose</button>
+  </div>
+
+  <sc-for list="{{ svRows }}" as="r" hint-placeholder-count="4">
+    <div style="padding:12px 14px 6px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:10px">
+          <span class="d" style="width:30px;height:30px;border-radius:10px;background:{{ r.color }};color:#04101f;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.n }}</span>
+          <span style="font-size:15px;font-weight:600">{{ r.name }}</span>
+        </span>
+        <span class="d" style="font-size:20px;font-weight:700;color:{{ r.color }}">{{ r.deg }}°</span>
+      </div>
+      <button type="button" role="slider" aria-label="{{ r.aria }}" aria-valuemin="0" aria-valuemax="180" aria-valuenow="{{ r.val }}" onPointerDown="{{ r.down }}" onPointerMove="{{ r.move }}" onPointerUp="{{ r.up }}" onPointerCancel="{{ r.up }}" onKeyDown="{{ r.key }}" style="position:relative;display:block;width:100%;height:44px;margin-top:4px;touch-action:none">
+        <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+        <span style="position:absolute;left:0;top:17px;height:10px;width:{{ r.fillW }};border-radius:5px;background:{{ r.color }};box-shadow:0 0 12px {{ r.color }}"></span>
+        <span style="position:absolute;top:8px;left:{{ r.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ r.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+      </button>
+      <div class="m" style="display:flex;justify-content:space-between;padding-bottom:6px;font-size:11px;color:#9aa8d0">
+        <span>0°</span>
+        <span>{{ r.pulse }} µs</span>
+        <span>180°</span>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRadar }}" hint-placeholder-val="{{ false }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">Radar</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#34d399">Ultrasonic sweep 360°</div>
+    </div>
+    <div style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.1em;background:{{ frontBg }};border:1px solid {{ frontColor }};color:{{ frontColor }}">{{ frontLabel }}</div>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <div style="flex:1;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,0.07)">
+      <sc-for list="{{ rangeSegs }}" as="q" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ q.on }}" onClick="{{ q.click }}" style="flex:1;height:38px;border-radius:12px;background:{{ q.bg }};color:{{ q.color }};font-weight:700;font-size:13px">{{ q.label }}</button>
+      </sc-for>
+    </div>
+    <button type="button" aria-pressed="{{ radarRun }}" onClick="{{ runToggle }}" style="width:92px;flex:none;height:46px;border-radius:16px;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.6);color:#6ee7b7;font-weight:700;font-size:14px">{{ runLabel }}</button>
+  </div>
+  <div style="display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,0.07)">
+    <sc-for list="{{ rateSegs }}" as="q" hint-placeholder-count="3">
+      <button type="button" aria-pressed="{{ q.on }}" onClick="{{ q.click }}" style="flex:1;height:38px;border-radius:12px;background:{{ q.bg }};color:{{ q.color }};font-weight:700;font-size:13px">{{ q.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="position:relative;flex:none;width:330px;height:330px;margin:0 auto">
+    <svg viewBox="0 0 330 330" width="330" height="330" aria-hidden="true" style="position:absolute;left:0;top:0">
+      <defs>
+        <radialGradient id="rdG"><stop offset="0" style="stop-color:#34d399;stop-opacity:0.20"></stop><stop offset="1" style="stop-color:#06b6d4;stop-opacity:0.03"></stop></radialGradient>
+      </defs>
+      <circle cx="165" cy="165" r="150" style="fill:url(#rdG);stroke:rgba(52,211,153,0.6);stroke-width:1.5"></circle>
+      <circle cx="165" cy="165" r="112.5" style="fill:none;stroke:rgba(52,211,153,0.28);stroke-width:1"></circle>
+      <circle cx="165" cy="165" r="75" style="fill:none;stroke:rgba(52,211,153,0.28);stroke-width:1"></circle>
+      <circle cx="165" cy="165" r="37.5" style="fill:none;stroke:rgba(52,211,153,0.28);stroke-width:1"></circle>
+      <line x1="165" y1="15" x2="165" y2="315" style="stroke:rgba(52,211,153,0.22)"></line>
+      <line x1="15" y1="165" x2="315" y2="165" style="stroke:rgba(52,211,153,0.22)"></line>
+      <path d="{{ wedge3 }}" style="fill:rgba(52,211,153,0.07)"></path>
+      <path d="{{ wedge2 }}" style="fill:rgba(52,211,153,0.15)"></path>
+      <path d="{{ wedge1 }}" style="fill:rgba(52,211,153,0.30)"></path>
+      <line x1="165" y1="165" x2="{{ tipX }}" y2="{{ tipY }}" style="stroke:#a7f3d0;stroke-width:2;stroke-linecap:round"></line>
+      <polygon points="165,152 175,178 165,172 155,178" style="fill:#34d399;stroke:#a7f3d0;stroke-width:1"></polygon>
+      <text x="165" y="11" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">0°</text>
+      <text x="321" y="169" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">90°</text>
+      <text x="165" y="327" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">180°</text>
+      <text x="9" y="169" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">270°</text>
+    </svg>
+    <sc-for list="{{ dots }}" as="d" hint-placeholder-count="90">
+      <span aria-hidden="true" style="position:absolute;left:{{ d.x }}px;top:{{ d.y }}px;width:6px;height:6px;border-radius:50%;background:{{ d.c }};box-shadow:0 0 8px {{ d.c }};opacity:{{ d.op }}"></span>
+    </sc-for>
+    <sc-for list="{{ ringLabels }}" as="rl" hint-placeholder-count="4">
+      <span class="m" aria-hidden="true" style="position:absolute;left:169px;top:{{ rl.y }}px;font-size:10px;color:#6ee7b7">{{ rl.t }}</span>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <sc-for list="{{ dirs }}" as="q" hint-placeholder-count="4">
+      <div style="flex:1;min-width:0;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">{{ q.k }}</div>
+        <div class="d" style="margin-top:2px;font-size:20px;font-weight:700;line-height:1.1;color:{{ q.c }}">{{ q.v }}<span style="font-size:11px;color:#9aa8d0"> cm</span></div>
+      </div>
+    </sc-for>
+  </div>
+  <div class="m" style="font-size:12px;color:#9aa8d0">{{ radarInfo }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStepper }}" hint-placeholder-val="{{ false }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">Stepper</h1>
+      <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#fb7185">Motor control</div>
+    </div>
+    <button type="button" role="switch" aria-checked="{{ sm.enOn }}" aria-label="Motor driver enable" onClick="{{ sm.enClick }}" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:16px;background:{{ sm.enBg }};border:1px solid {{ sm.enBorder }};color:{{ sm.enColor }};font-weight:700;font-size:13px">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"></path></svg>
+      <span>{{ sm.enLabel }}</span>
+    </button>
+  </div>
+
+  <div style="position:relative;flex:none;padding:12px 14px 14px;border-radius:24px;background:linear-gradient(180deg,rgba(251,113,133,0.12),rgba(255,255,255,0.03));border:1px solid rgba(255,255,255,0.12)">
+    <div class="m" style="display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.12);font-size:12px;color:#a3e635">TX › {{ sm.log }}</div>
+    <div style="position:relative;width:214px;height:214px;margin:0 auto">
+      <svg viewBox="0 0 220 220" width="214" height="214" aria-hidden="true" style="position:absolute;left:0;top:0">
+        <defs>
+          <linearGradient id="rotG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#3a2250"></stop><stop offset="1" style="stop-color:#14173d"></stop></linearGradient>
+        </defs>
+        <circle cx="110" cy="110" r="100" style="fill:rgba(255,255,255,0.03);stroke:rgba(251,113,133,0.55);stroke-width:1.5"></circle>
+        <path d="{{ sm.ticks }}" style="fill:none;stroke:rgba(255,255,255,0.38);stroke-width:1.4"></path>
+        <g transform="{{ sm.rot }}">
+          <circle cx="110" cy="110" r="72" style="fill:url(#rotG);stroke:#fb7185;stroke-width:2"></circle>
+          <circle cx="162" cy="110" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="146.8" cy="146.8" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="110" cy="162" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="73.2" cy="146.8" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="58" cy="110" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="73.2" cy="73.2" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <circle cx="146.8" cy="73.2" r="6" style="fill:#0b1226;stroke:rgba(251,113,133,0.7);stroke-width:1.5"></circle>
+          <line x1="110" y1="110" x2="110" y2="48" style="stroke:#fda4af;stroke-width:3;stroke-linecap:round"></line>
+          <circle cx="110" cy="46" r="5" style="fill:#fda4af"></circle>
+        </g>
+        <polygon points="110,16 103,3 117,3" style="fill:#fb923c"></polygon>
+        <circle cx="{{ sm.tx }}" cy="{{ sm.ty }}" r="6" style="fill:#ff3d9a;stroke:#ffffff;stroke-width:1.5;opacity:{{ sm.tgtOp }}"></circle>
+        <text x="110" y="34" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">0°</text>
+        <text x="196" y="114" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">90°</text>
+        <text x="110" y="196" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">180°</text>
+        <text x="24" y="114" style="fill:#9aa8d0;font-size:10px;font-weight:600;text-anchor:middle">270°</text>
+        <circle cx="110" cy="110" r="30" style="fill:#0b1226;stroke:rgba(255,255,255,0.18);stroke-width:1.5"></circle>
+      </svg>
+      <div style="position:absolute;left:0;right:0;top:92px;text-align:center;line-height:1.05">
+        <div class="d" style="font-size:19px;font-weight:700;color:#ffffff">{{ sm.angText }}</div>
+        <div class="m" style="margin-top:2px;font-size:10px;color:#9aa8d0">REV {{ sm.turns }}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">
+      <div style="padding:8px 6px;border-radius:14px;background:rgba(255,255,255,0.06);text-align:center">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">STEPS</div>
+        <div class="m" style="margin-top:2px;font-size:13px;font-weight:700;color:#ffffff">{{ sm.stepsText }}</div>
+      </div>
+      <div style="padding:8px 6px;border-radius:14px;background:rgba(255,255,255,0.06);text-align:center">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">SPEED</div>
+        <div class="m" style="margin-top:2px;font-size:13px;font-weight:700;color:#fda4af">{{ sm.rpmText }}</div>
+      </div>
+      <div style="padding:8px 6px;border-radius:14px;background:rgba(255,255,255,0.06);text-align:center">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">STATE</div>
+        <div class="m" style="margin-top:2px;font-size:13px;font-weight:700;color:{{ sm.dirColor }}">{{ sm.dirText }}</div>
+      </div>
+      <div style="padding:8px 6px;border-radius:14px;background:rgba(255,255,255,0.06);text-align:center">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">TARGET</div>
+        <div class="m" style="margin-top:2px;font-size:13px;font-weight:700;color:#ff8ac0">{{ sm.tgtText }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+    <sc-for list="{{ jogs }}" as="j" hint-placeholder-count="3">
+      <button type="button" aria-label="{{ j.aria }}" onPointerDown="{{ j.down }}" onPointerUp="{{ j.up }}" onPointerLeave="{{ j.up }}" onPointerCancel="{{ j.up }}" onClick="{{ j.click }}" style="height:68px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;background:{{ j.bg }};border:1px solid {{ j.border }};box-shadow:{{ j.shadow }};color:{{ j.ic }}">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ j.icon }}"></path></svg>
+        <span style="font-size:11px;font-weight:700;letter-spacing:0.1em">{{ j.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="padding:14px;border-radius:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">MOVE BY DEGREES</div>
+    <div style="display:flex;gap:4px;margin-bottom:10px">
+      <sc-for list="{{ moveChips }}" as="c" hint-placeholder-count="6">
+        <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;min-width:0;height:44px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:13px">{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end">
+      <div style="flex:1;min-width:0">
+        <label for="smMoveIn" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">DEGREES</label>
+        <input id="smMoveIn" type="text" inputmode="decimal" maxlength="7" autocomplete="off" value="{{ sm.moveVal }}" onChange="{{ sm.setMove }}" onInput="{{ sm.setMove }}" style="width:100%;height:46px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:16px">
+      </div>
+      <button type="button" aria-label="Move counter-clockwise" onClick="{{ sm.moveCCW }}" style="flex:none;width:76px;height:46px;border-radius:14px;background:rgba(251,113,133,0.14);border:1px solid rgba(251,113,133,0.55);color:#fda4af;font-weight:700;font-size:14px">CCW</button>
+      <button type="button" aria-label="Move clockwise" onClick="{{ sm.moveCW }}" style="flex:none;width:76px;height:46px;border-radius:14px;background:linear-gradient(135deg,#fb7185,#f97316);color:#04101f;font-weight:700;font-size:14px">CW</button>
+    </div>
+    <div style="margin:14px 0 8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">GO TO ANGLE</div>
+    <div style="display:flex;gap:8px;align-items:flex-end">
+      <div style="flex:1;min-width:0">
+        <label for="smGotoIn" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">ABSOLUTE DEGREES</label>
+        <input id="smGotoIn" type="text" inputmode="decimal" maxlength="7" autocomplete="off" value="{{ sm.gotoVal }}" onChange="{{ sm.setGoto }}" onInput="{{ sm.setGoto }}" style="width:100%;height:46px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:16px">
+      </div>
+      <button type="button" onClick="{{ sm.goClick }}" style="flex:none;width:76px;height:46px;border-radius:14px;background:linear-gradient(135deg,#a3e635,#2dd4bf);color:#04101f;font-weight:700;font-size:14px">Go</button>
+      <button type="button" onClick="{{ sm.zeroClick }}" style="flex:none;width:76px;height:46px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#eef2ff;font-weight:700;font-size:14px">Zero</button>
+    </div>
+  </div>
+
+  <div style="padding:12px 14px 6px;border-radius:22px;background:linear-gradient(160deg,rgba(251,113,133,0.14),rgba(255,255,255,0.03));border:1px solid rgba(251,113,133,0.4)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span>
+        <span style="display:block;font-size:15px;font-weight:600">Speed</span>
+        <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">{{ smSpeed.sub }}</span>
+      </span>
+      <span class="d" style="font-size:22px;font-weight:700;color:#fb7185">{{ smSpeed.valText }}</span>
+    </div>
+    <button type="button" role="slider" aria-label="{{ smSpeed.aria }}" aria-valuemin="0" aria-valuemax="300" aria-valuenow="{{ smSpeed.val }}" onPointerDown="{{ smSpeed.down }}" onPointerMove="{{ smSpeed.move }}" onPointerUp="{{ smSpeed.up }}" onPointerCancel="{{ smSpeed.up }}" onKeyDown="{{ smSpeed.key }}" style="position:relative;display:block;width:100%;height:44px;margin-top:4px;touch-action:none">
+      <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+      <span style="position:absolute;left:0;top:17px;height:10px;width:{{ smSpeed.fillW }};border-radius:5px;background:{{ smSpeed.color }};box-shadow:0 0 12px {{ smSpeed.color }}"></span>
+      <span style="position:absolute;top:8px;left:{{ smSpeed.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ smSpeed.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+    </button>
+    <div class="m" style="display:flex;justify-content:space-between;padding-bottom:6px;font-size:11px;color:#9aa8d0"><span>1 rpm</span><span>300 rpm</span></div>
+  </div>
+
+  <div style="padding:12px 14px 6px;border-radius:22px;background:linear-gradient(160deg,rgba(249,115,22,0.14),rgba(255,255,255,0.03));border:1px solid rgba(249,115,22,0.4)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span>
+        <span style="display:block;font-size:15px;font-weight:600">Acceleration</span>
+        <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">{{ smAccel.sub }}</span>
+      </span>
+      <span class="d" style="font-size:22px;font-weight:700;color:#fb923c">{{ smAccel.valText }}</span>
+    </div>
+    <button type="button" role="slider" aria-label="{{ smAccel.aria }}" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="{{ smAccel.val }}" onPointerDown="{{ smAccel.down }}" onPointerMove="{{ smAccel.move }}" onPointerUp="{{ smAccel.up }}" onPointerCancel="{{ smAccel.up }}" onKeyDown="{{ smAccel.key }}" style="position:relative;display:block;width:100%;height:44px;margin-top:4px;touch-action:none">
+      <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+      <span style="position:absolute;left:0;top:17px;height:10px;width:{{ smAccel.fillW }};border-radius:5px;background:{{ smAccel.color }};box-shadow:0 0 12px {{ smAccel.color }}"></span>
+      <span style="position:absolute;top:8px;left:{{ smAccel.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ smAccel.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+    </button>
+    <div class="m" style="display:flex;justify-content:space-between;padding-bottom:6px;font-size:11px;color:#9aa8d0"><span>10 rpm/s</span><span>1000 rpm/s</span></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:24px;background:rgba(255,255,255,0.07);border:1px solid rgba(251,113,133,0.45)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span class="d" style="font-size:18px;font-weight:700">Motor settings</span>
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#a3e635">APPLIED LIVE</span>
+    </div>
+    <div>
+      <label for="smSprIn" style="display:block;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">STEPS PER REVOLUTION</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="smSprIn" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="{{ sm.sprVal }}" onChange="{{ sm.setSpr }}" onInput="{{ sm.setSpr }}" style="flex:1;min-width:0;height:46px;padding:0 12px;border-radius:14px;background:rgba(4,10,30,0.75);border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-family:inherit;font-size:16px">
+        <sc-for list="{{ sprChips }}" as="c" hint-placeholder-count="3">
+          <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:none;width:58px;height:46px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:13px">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top:6px;font-size:12px;color:#9aa8d0">1.8° motor = 200 · 0.9° motor = 400 · 28BYJ-48 = 2048</div>
+    </div>
+    <div>
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">MICROSTEPPING</div>
+      <div style="display:flex;gap:4px">
+        <sc-for list="{{ microChips }}" as="c" hint-placeholder-count="6">
+          <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;min-width:0;height:44px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:12px">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div class="m" style="margin-top:6px;font-size:12px;color:#9aa8d0">{{ sm.derived }}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ smToggles }}" as="t" hint-placeholder-count="2">
+        <button type="button" role="switch" aria-checked="{{ t.on }}" onClick="{{ t.click }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 14px;border-radius:18px;text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12)">
+          <span style="min-width:0">
+            <span style="display:block;font-size:15px;font-weight:600">{{ t.name }}</span>
+            <span style="display:block;margin-top:2px;font-size:12px;color:#9aa8d0">{{ t.desc }}</span>
+          </span>
+          <span style="flex:none;width:46px;height:26px;border-radius:13px;padding:3px;display:flex;justify-content:{{ t.jc }};background:{{ t.track }}">
+            <span style="width:20px;height:20px;border-radius:50%;background:{{ t.knob }}"></span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <div class="m" style="font-size:12px;line-height:1.5;color:#a3e635;word-break:break-all">TX › {{ sm.cfgText }}</div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ guideClosed }}" hint-placeholder-val="{{ true }}">
+<div class="sc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div>
+    <h1 class="d" style="margin:0;font-size:28px;line-height:1;font-weight:700">Settings</h1>
+    <div style="margin-top:6px;font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#a78bfa">Guide, about and contact</div>
+  </div>
+
+  <div style="padding:16px;border-radius:24px;background:linear-gradient(160deg,rgba(167,139,250,0.20),rgba(255,255,255,0.04));border:1px solid rgba(167,139,250,0.5)">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="d" style="width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#22d3ee,#8b5cf6 55%,#ff3d9a);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#ffffff;box-shadow:0 0 20px rgba(139,92,246,0.55)">R</div>
+      <div style="min-width:0">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#9aa8d0">DEVELOPER</div>
+        <div class="d" style="margin-top:2px;font-size:22px;font-weight:700;line-height:1.1">Rafid</div>
+        <div class="m" style="margin-top:4px;font-size:15px;color:#c4b5fd">01717619164</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <a href="https://wa.me/8801717619164?text=Hello%20Rafid" target="_blank" rel="noopener noreferrer" aria-label="Chat with Rafid on WhatsApp" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);color:#04101f;font-weight:700;font-size:15px;text-decoration:none">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3L3 21zM9 9c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2.2-1.2-1 .9a5 5 0 0 1-2.4-2.4l.9-1L10.1 8 9 9z"></path></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="tel:+8801717619164" aria-label="Call Rafid" style="flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#eef2ff;font-weight:700;font-size:15px;text-decoration:none">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
+        <span>Call</span>
+      </a>
+    </div>
+  </div>
+
+  <div style="padding:14px;border-radius:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div class="d" style="margin-bottom:12px;font-size:18px;font-weight:700">App settings</div>
+    <div style="margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">SEND RATE</div>
+    <div style="display:flex;gap:6px">
+      <sc-for list="{{ rateChips }}" as="c" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;height:44px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:14px">{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <div style="margin:6px 0 14px;font-size:12px;color:#9aa8d0">{{ rateText }}</div>
+    <div style="margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#9aa8d0">LINE ENDING</div>
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      <sc-for list="{{ eolChips }}" as="c" hint-placeholder-count="2">
+        <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.click }}" style="flex:1;height:44px;border-radius:12px;background:{{ c.bg }};color:{{ c.color }};font-weight:700;font-size:14px">{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ setToggles }}" as="t" hint-placeholder-count="2">
+        <button type="button" role="switch" aria-checked="{{ t.on }}" onClick="{{ t.click }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 14px;border-radius:18px;text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12)">
+          <span style="min-width:0">
+            <span style="display:block;font-size:15px;font-weight:600">{{ t.name }}</span>
+            <span style="display:block;margin-top:2px;font-size:12px;color:#9aa8d0">{{ t.desc }}</span>
+          </span>
+          <span style="flex:none;width:46px;height:26px;border-radius:13px;padding:3px;display:flex;justify-content:{{ t.jc }};background:{{ t.track }}">
+            <span style="width:20px;height:20px;border-radius:50%;background:{{ t.knob }}"></span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:14px;border-radius:24px;background:linear-gradient(160deg,rgba(34,211,238,0.14),rgba(255,255,255,0.04));border:1px solid rgba(34,211,238,0.4)">
+    <div class="d" style="font-size:18px;font-weight:700">User guide and documentation</div>
+    <div style="margin:4px 0 12px;font-size:13px;line-height:1.4;color:#c4cdf0">How to use every page, connect your ESP and use the RafidEspApp Arduino library. Works offline.</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ guideIndex }}" as="g" hint-placeholder-count="11">
+        <button type="button" aria-label="{{ g.aria }}" onClick="{{ g.open }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:16px;text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12)">
+          <span class="m" style="flex:none;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:{{ g.badgeBg }};color:#04101f;font-size:13px;font-weight:700">{{ g.num }}</span>
+          <span style="flex:1;min-width:0">
+            <span style="display:block;font-size:15px;font-weight:600">{{ g.title }}</span>
+            <span style="display:block;margin-top:2px;font-size:12px;color:#9aa8d0">{{ g.sub }}</span>
+          </span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none;fill:none;stroke:#9aa8d0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:14px;border-radius:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">
+    <div class="d" style="margin-bottom:4px;font-size:18px;font-weight:700">How it works</div>
+    <div style="margin-bottom:10px;font-size:13px;line-height:1.4;color:#c4cdf0">Each control sends one line of text. Your ESP reads the line and acts on it. The user guide above has every command and the code.</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{ refRows }}" as="r" hint-placeholder-count="8">
+        <div style="display:flex;align-items:baseline;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(4,10,30,0.55)">
+          <span class="m" style="flex:none;width:118px;font-size:12px;font-weight:700;color:#a3e635">{{ r.k }}</span>
+          <span style="min-width:0;font-size:13px;color:#dbe3ff">{{ r.v }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:6px 4px;font-size:12px;line-height:1.5;color:#7f8bb5">ESP Control · preview build · made by Rafid</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ guideOpen }}" hint-placeholder-val="{{ false }}">
+<div class="sc" data-guide-scroll="1" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button type="button" aria-label="Back to the guide topics" onClick="{{ guideBack }}" style="flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#eef2ff">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </button>
+    <div style="min-width:0">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#a78bfa">User guide · {{ guideNum }}</div>
+      <h1 class="d" style="margin:2px 0 0;font-size:26px;line-height:1.1;font-weight:700">{{ guideTitle }}</h1>
+    </div>
+  </div>
+
+  <sc-for list="{{ guideBlocks }}" as="b" hint-placeholder-count="6">
+    <sc-if value="{{ b.isH }}" hint-placeholder-val="{{ false }}">
+      <div class="d" style="margin-top:6px;font-size:17px;font-weight:700;color:#c4b5fd">{{ b.text }}</div>
+    </sc-if>
+    <sc-if value="{{ b.isP }}" hint-placeholder-val="{{ true }}">
+      <div style="font-size:14px;line-height:1.5;color:#dbe3ff">{{ b.text }}</div>
+    </sc-if>
+    <sc-if value="{{ b.isNote }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:10px 12px;border-radius:14px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.45);font-size:13px;line-height:1.45;color:#fde68a">{{ b.text }}</div>
+    </sc-if>
+    <sc-if value="{{ b.isList }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ b.items }}" as="it" hint-placeholder-count="4">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <span class="m" style="flex:none;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(167,139,250,0.22);color:#ddd6fe;font-size:12px;font-weight:700">{{ it.mark }}</span>
+            <span style="min-width:0;font-size:14px;line-height:1.5;color:#dbe3ff">{{ it.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ b.isKv }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="5">
+          <div style="padding:9px 11px;border-radius:12px;background:rgba(4,10,30,0.55);border:1px solid rgba(255,255,255,0.08)">
+            <div class="m" style="font-size:12px;font-weight:700;line-height:1.4;color:#a3e635;word-break:break-word">{{ r.k }}</div>
+            <div style="margin-top:3px;font-size:13px;line-height:1.45;color:#dbe3ff">{{ r.v }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ b.isQa }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="5">
+          <div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12)">
+            <div style="font-size:14px;font-weight:700;line-height:1.35;color:#ffffff">{{ r.q }}</div>
+            <div style="margin-top:4px;font-size:13px;line-height:1.45;color:#c4cdf0">{{ r.a }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ b.isCode }}" hint-placeholder-val="{{ false }}">
+      <div style="border-radius:16px;background:rgba(4,10,30,0.8);border:1px solid rgba(255,255,255,0.14);overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;border-bottom:1px solid rgba(255,255,255,0.10)">
+          <span class="m" style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9aa8d0">ARDUINO C++</span>
+          <button type="button" aria-label="Copy this code" onClick="{{ b.copy }}" style="flex:none;height:44px;padding:0 14px;border-radius:12px;background:{{ b.copyBg }};color:{{ b.copyColor }};font-size:13px;font-weight:700">{{ b.copyLabel }}</button>
+        </div>
+        <div class="m sc" tabindex="0" role="region" aria-label="Code example, scrolls sideways" style="margin:0;padding:12px;overflow-x:auto;font-size:11.5px;line-height:1.55;color:#e0e7ff;white-space:pre;-webkit-user-select:text;user-select:text">{{ b.text }}</div>
+      </div>
+    </sc-if>
+  </sc-for>
+
+  <div style="display:flex;gap:10px;margin-top:6px">
+    <sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}">
+      <button type="button" aria-label="Previous topic" onClick="{{ guidePrev }}" style="flex:1;min-width:0;min-height:52px;padding:6px 12px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);text-align:left">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#9aa8d0">PREVIOUS</span>
+        <span style="font-size:14px;font-weight:700;color:#eef2ff">{{ prevTitle }}</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+      <button type="button" aria-label="Next topic" onClick="{{ guideNext }}" style="flex:1;min-width:0;min-height:52px;padding:6px 12px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;background:linear-gradient(135deg,#a78bfa,#6366f1);text-align:right">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#1a1445">NEXT</span>
+        <span style="font-size:14px;font-weight:700;color:#04101f">{{ nextTitle }}</span>
+      </button>
+    </sc-if>
+  </div>
+  <button type="button" onClick="{{ guideBack }}" style="height:48px;border-radius:16px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#eef2ff;font-weight:700;font-size:14px">All topics</button>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+<div style="position:relative;z-index:2;flex:none;margin:0 8px 14px;padding:4px;display:flex;gap:3px;border-radius:26px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)">
+  <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+    <button type="button" aria-label="{{ n.label }}" aria-current="{{ n.on }}" onClick="{{ n.click }}" style="flex:{{ n.flex }};min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;border-radius:20px;background:{{ n.bg }};box-shadow:{{ n.shadow }};color:{{ n.color }}">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ n.icon }}"></path></svg>
+      <span style="display:{{ n.ld }};font-size:11px;font-weight:600;white-space:nowrap">{{ n.label }}</span>
+    </button>
+  </sc-for>
+</div>
+
+<sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:30">
+  <button type="button" aria-label="Close connection settings" onClick="{{ closeSheet }}" style="position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%;background:rgba(3,6,20,0.66)"></button>
+  <div style="position:absolute;left:12px;right:12px;bottom:12px;padding:18px;border-radius:28px;background:linear-gradient(180deg,#171e47,#0d1232);border:1px solid rgba(255,255,255,0.16);box-shadow:0 20px 50px rgba(0,0,0,0.6)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div class="d" style="font-size:20px;font-weight:700">Connect to ESP</div>
+        <div style="margin-top:2px;font-size:12px;color:#9aa8d0">Sample devices for this preview</div>
+      </div>
+      <button type="button" aria-label="Close" onClick="{{ closeSheet }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div style="display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,0.07);margin-bottom:14px">
+      <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="2">
+        <button type="button" aria-pressed="{{ sg.on }}" onClick="{{ sg.click }}" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;background:{{ sg.bg }};color:{{ sg.color }};font-weight:700;font-size:14px">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="{{ sg.icon }}"></path></svg>
+          <span>{{ sg.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ devRows }}" as="dv" hint-placeholder-count="3">
+        <button type="button" onClick="{{ dv.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px;text-align:left;background:{{ dv.bg }};border:1px solid {{ dv.border }}">
+          <span style="min-width:0">
+            <span style="display:block;font-size:15px;font-weight:600;color:#ffffff">{{ dv.name }}</span>
+            <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">{{ dv.detail }}</span>
+          </span>
+          <span style="flex:none;display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;font-weight:600;color:{{ dv.statusColor }}">{{ dv.status }}</span>
+            <span style="display:flex;align-items:flex-end;gap:2px;height:18px">
+              <sc-for list="{{ dv.sb }}" as="q" hint-placeholder-count="4">
+                <span style="width:4px;height:{{ q.h }}px;border-radius:2px;background:{{ q.bg }}"></span>
+              </sc-for>
+            </span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <button type="button" onClick="{{ connectClick }}" style="width:100%;height:48px;margin-top:14px;border-radius:16px;background:{{ connectBg }};color:{{ connectColor }};font-weight:700;font-size:15px;letter-spacing:0.04em">{{ connectLabel }}</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tune }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:30">
+  <button type="button" aria-label="Close drive tuning" onClick="{{ closeTune }}" style="position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%;background:rgba(3,6,20,0.66)"></button>
+  <div style="position:absolute;left:12px;right:12px;bottom:12px;padding:18px;border-radius:28px;background:linear-gradient(180deg,#171e47,#0d1232);border:1px solid rgba(255,255,255,0.16);box-shadow:0 20px 50px rgba(0,0,0,0.6)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div class="d" style="font-size:20px;font-weight:700">Drive tuning</div>
+        <div style="margin-top:2px;font-size:12px;color:#9aa8d0">How fast the motors speed up and slow down</div>
+      </div>
+      <button type="button" aria-label="Close" onClick="{{ closeTune }}" style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:#eef2ff;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <sc-for list="{{ presets }}" as="pr" hint-placeholder-count="4">
+        <button type="button" aria-pressed="{{ pr.on }}" onClick="{{ pr.click }}" style="flex:1;height:44px;border-radius:14px;background:{{ pr.bg }};color:{{ pr.color }};font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,0.14)">{{ pr.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="margin-bottom:10px;padding:12px 14px 6px;border-radius:22px;background:linear-gradient(160deg,rgba(34,211,238,0.14),rgba(255,255,255,0.03));border:1px solid rgba(34,211,238,0.4)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span>
+          <span style="display:block;font-size:15px;font-weight:600">Acceleration</span>
+          <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">0 → 100% in {{ accSl.secs }} s</span>
+        </span>
+        <span class="d" style="font-size:22px;font-weight:700;color:#22d3ee">{{ accSl.valText }}</span>
+      </div>
+      <button type="button" role="slider" aria-label="{{ accSl.aria }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ accSl.val }}" onPointerDown="{{ accSl.down }}" onPointerMove="{{ accSl.move }}" onPointerUp="{{ accSl.up }}" onPointerCancel="{{ accSl.up }}" onKeyDown="{{ accSl.key }}" style="position:relative;display:block;width:100%;height:44px;margin-top:4px;touch-action:none">
+        <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+        <span style="position:absolute;left:0;top:17px;height:10px;width:{{ accSl.fillW }};border-radius:5px;background:{{ accSl.color }};box-shadow:0 0 12px {{ accSl.color }}"></span>
+        <span style="position:absolute;top:8px;left:{{ accSl.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ accSl.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+      </button>
+      <div class="m" style="display:flex;justify-content:space-between;padding-bottom:6px;font-size:11px;color:#9aa8d0">
+        <span>Gentle</span>
+        <span>Instant</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;padding:12px 14px 6px;border-radius:22px;background:linear-gradient(160deg,rgba(255,61,154,0.14),rgba(255,255,255,0.03));border:1px solid rgba(255,61,154,0.4)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span>
+          <span style="display:block;font-size:15px;font-weight:600">Deceleration</span>
+          <span class="m" style="display:block;margin-top:2px;font-size:11px;color:#9aa8d0">100 → 0% in {{ decSl.secs }} s</span>
+        </span>
+        <span class="d" style="font-size:22px;font-weight:700;color:#ff3d9a">{{ decSl.valText }}</span>
+      </div>
+      <button type="button" role="slider" aria-label="{{ decSl.aria }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ decSl.val }}" onPointerDown="{{ decSl.down }}" onPointerMove="{{ decSl.move }}" onPointerUp="{{ decSl.up }}" onPointerCancel="{{ decSl.up }}" onKeyDown="{{ decSl.key }}" style="position:relative;display:block;width:100%;height:44px;margin-top:4px;touch-action:none">
+        <span style="position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,0.10)"></span>
+        <span style="position:absolute;left:0;top:17px;height:10px;width:{{ decSl.fillW }};border-radius:5px;background:{{ decSl.color }};box-shadow:0 0 12px {{ decSl.color }}"></span>
+        <span style="position:absolute;top:8px;left:{{ decSl.thumbL }};width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffffff;border:4px solid {{ decSl.color }};box-shadow:0 2px 8px rgba(0,0,0,0.5)"></span>
+      </button>
+      <div class="m" style="display:flex;justify-content:space-between;padding-bottom:6px;font-size:11px;color:#9aa8d0">
+        <span>Coast</span>
+        <span>Brake</span>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <span class="m" style="font-size:12px;color:#a3e635">TX › {{ txRamp }}</span>
+      <button type="button" onClick="{{ closeTune }}" style="height:46px;padding:0 24px;border-radius:16px;background:linear-gradient(135deg,#a3e635,#2dd4bf);color:#04101f;font-weight:700;font-size:15px">Done</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startTab":{"editor":"enum","default":"buttons","options":["buttons","joystick","dashboard","switches","servo","radar","stepper","settings"],"section":"Screen"},"startGuide":{"editor":"enum","default":"none","options":["none","start","connect","pages","commands","fromesp","library","examples","wiring","safety","trouble","about"],"section":"Screen"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() { this._tm = setInterval(() => this.tick(), 120); }
+  componentWillUnmount() { clearInterval(this._tm); }
+
+  seed() {
+    const a = [], b = [], p = [];
+    for (let i = 0; i < 40; i++) {
+      a.push(46 + 28 * Math.sin(i / 5) + 6 * Math.sin(i / 2));
+      b.push(38 + 22 * Math.sin(i / 4 + 1) + 5 * Math.cos(i / 3));
+      p.push(24 + 4 * Math.sin(i / 3) + 2 * Math.cos(i / 1.7));
+    }
+    return { a: a, b: b, p: p };
+  }
+
+  defaults() {
+    return {
+      g: [
+        { name: 'Temp', unit: '°C', pin: 'A1', min: '0', max: '60' },
+        { name: 'Humidity', unit: '%', pin: 'A2', min: '0', max: '100' },
+        { name: 'Voltage', unit: 'V', pin: 'A3', min: '0', max: '12' },
+        { name: 'Rain', unit: '', pin: 'D2', min: '0', max: '1' }
+      ],
+      swCfg: [
+        { name: 'Water pump', pin: '1' }, { name: 'Cooling fan', pin: '2' }, { name: 'Headlights', pin: '3' }, { name: 'LED strip', pin: '4' },
+        { name: 'Buzzer', pin: '5' }, { name: 'Motor driver', pin: '6' }, { name: 'Auto mode', pin: '7' }, { name: 'Aux relay', pin: '8' }
+      ],
+      slCfg: [
+        { name: 'Fan speed', pin: '11' }, { name: 'LED brightness', pin: '12' }, { name: 'Pump power', pin: '13' }, { name: 'Motor limit', pin: '14' }
+      ]
+    };
+  }
+
+  st() {
+    const s = this.state || {};
+    const df = this._df || (this._df = this.defaults());
+    const sd = (s.a && s.b && s.p) ? null : this.seed();
+    const tab = s.tab || this.props.startTab || 'buttons';
+    const t = s.t || 0;
+    const demo = s.demo !== false && t < 45;
+    let held = s.held || '';
+    let jx = s.jx || 0, jy = s.jy || 0, jActive = !!s.jActive;
+    if (demo && !held && !jActive) {
+      if (tab === 'buttons') { held = 'F'; }
+      if (tab === 'joystick') { jx = 0.38; jy = 0.62; jActive = true; }
+    }
+    return {
+      tab: tab, t: t, demo: demo, held: held, jx: jx, jy: jy, jActive: jActive,
+      sheet: !!s.sheet, mode: s.mode || 'bt', dev: s.dev || 0, connected: s.connected !== false,
+      gear: s.gear || 3, lights: s.lights !== false, horn: !!s.horn, boost: !!s.boost,
+      speed: s.speed || 0,
+      road: s.road || 0,
+      acc: s.acc == null ? 60 : s.acc, dec: s.dec == null ? 50 : s.dec, tune: !!s.tune,
+      mL: s.mL || 0, mR: s.mR || 0, cdir: s.cdir == null ? 1 : s.cdir, tgt: s.tgt || 0,
+      smPos: s.smPos || 0, smVel: s.smVel || 0, smMode: s.smMode || 'idle', smRun: s.smRun || 0, smTgt: s.smTgt || 0,
+      smEn: s.smEn !== false, smRpm: s.smRpm == null ? 40 : s.smRpm, smAcc: s.smAcc == null ? 150 : s.smAcc,
+      smSpr: s.smSpr == null ? '200' : s.smSpr, smMicro: s.smMicro || 16, smInv: !!s.smInv, smHold: s.smHold !== false,
+      smMove: s.smMove == null ? '90' : s.smMove, smGoto: s.smGoto == null ? '180' : s.smGoto, smLog: s.smLog || 'ST,STOP',
+      guide: s.guide == null ? ((this.props.startGuide && this.props.startGuide !== 'none') ? this.props.startGuide : '') : s.guide, copied: s.copied || '', setRate: s.setRate || 10, setEol: s.setEol || 'LF', setVib: s.setVib !== false, setAwake: s.setAwake !== false, prevTab: s.prevTab || 'buttons',
+      a: s.a || sd.a, b: s.b || sd.b, p: s.p || sd.p,
+      g: s.g || df.g, dashCount: s.dashCount || 4, dashSel: s.dashSel || 0, dashEdit: !!s.dashEdit,
+      sw: s.sw || [true, false, true, true, false, false, true, false], sl: s.sl || [60, 35, 80, 50],
+      swCfg: s.swCfg || df.swCfg, slCfg: s.slCfg || df.slCfg,
+      swN: s.swN == null ? 6 : s.swN, slN: s.slN == null ? 2 : s.slN, swEdit: !!s.swEdit, swSel: s.swSel || 's0',
+      swLog: s.swLog || 'IDLE',
+      svN: s.svN || 4, sv: s.sv || [90, 60, 120, 90, 100, 90], svLog: s.svLog || 'READY',
+      ra: s.ra == null ? 200 : s.ra, rrange: s.rrange || 200, rrate: s.rrate || 7, rrun: s.rrun !== false
+    };
+  }
+
+  tick() {
+    const s = this.st();
+    const t = s.t + 1;
+    const jp = Math.min(1, Math.hypot(s.jx, s.jy));
+    let target = 0, dir = 0;
+    if (s.held === 'F' || s.held === 'B') { target = s.gear * 20 * (s.boost ? 1.2 : 1); dir = s.held === 'F' ? 1 : -1; }
+    else if (s.held === 'L' || s.held === 'R') { target = s.gear * 10; dir = 0.5; }
+    else if (s.jActive) { target = jp * 100; dir = s.jy >= 0 ? 1 : -1; }
+    target = Math.max(0, Math.min(100, target));
+    const sa = this.stepOf(s.acc), sd = this.stepOf(s.dec);
+    const speed = this.ramp(s.speed, target, sa, sd);
+    const tl = s.jActive ? Math.max(-100, Math.min(100, (s.jy + s.jx) * 100)) : 0;
+    const tr = s.jActive ? Math.max(-100, Math.min(100, (s.jy - s.jx) * 100)) : 0;
+    const cdir = dir !== 0 ? dir : s.cdir;
+    // stepper simulation (trapezoid move, constant-speed run)
+    const sdt = 0.12, svmax = s.smRpm * 6, sam = s.smAcc * 6;
+    let smv = s.smVel, smp = s.smPos, smMode = s.smMode, smTgt = s.smTgt;
+    if (s.demo && s.tab === 'stepper' && s.smEn) {
+      if (t === 3) { smMode = 'goto'; smTgt = 270; }
+      if (t === 26) { smMode = 'goto'; smTgt = 90; }
+    }
+    if (!s.smEn) { smv = 0; smMode = 'idle'; }
+    else {
+      let vdes = 0;
+      if (smMode === 'run') { vdes = s.smRun * svmax; }
+      else if (smMode === 'goto') { const er = smTgt - smp; vdes = (er >= 0 ? 1 : -1) * Math.min(svmax, Math.sqrt(2 * sam * Math.abs(er))); }
+      smv = smv + Math.max(-sam * sdt, Math.min(sam * sdt, vdes - smv));
+      const p0 = smp;
+      smp = smp + smv * sdt;
+      if (smMode === 'goto') {
+        const e0 = smTgt - p0, e1 = smTgt - smp;
+        if (Math.abs(e1) < 0.3 || e0 * e1 <= 0) { smp = smTgt; smv = 0; smMode = 'idle'; }
+      } else if (smMode === 'run' && s.smRun === 0 && Math.abs(smv) < 0.5) { smv = 0; smMode = 'idle'; }
+    }
+    const ping = (s.mode === 'bt' ? 22 : 9) + 3 * (1 + Math.sin(t / 6)) + (s.held || s.jActive ? 2 : 0);
+    const shift = (arr, v) => arr.slice(1).concat([v]);
+    const ga = this.gaugeOf(s.g[0], t), gb = this.gaugeOf(s.g[1], t);
+    this.setState({
+      t: t, speed: speed, tgt: target, cdir: cdir, smPos: smp, smVel: smv, smMode: smMode, smTgt: smTgt, mL: this.ramp(s.mL, tl, sa, sd), mR: this.ramp(s.mR, tr, sa, sd),
+      road: (s.road + cdir * speed * 0.25 + 260) % 260,
+      a: shift(s.a, ga.fr * 100), b: shift(s.b, gb.fr * 100), p: shift(s.p, ping),
+      ra: (s.ra + (s.rrun ? s.rrate : 0)) % 360
+    });
+  }
+
+  secsOf(v) { return 0.2 + (100 - v) / 100 * 3.8; }
+
+  stepOf(v) { return 100 * 0.12 / this.secsOf(v); }
+
+  ramp(cur, target, sa, sd) {
+    if (target > cur) { return Math.min(target, cur + (cur >= 0 ? sa : sd)); }
+    if (target < cur) { return Math.max(target, cur - (cur <= 0 ? sa : sd)); }
+    return cur;
+  }
+
+  cfgStr(n) {
+    const spr = Math.max(1, Math.round(this.num(n.smSpr, 200)));
+    return 'ST,CFG,' + spr + ',' + n.smMicro + ',' + n.smRpm + ',' + n.smAcc + ',' + (n.smInv ? 1 : 0) + ',' + (n.smHold ? 1 : 0);
+  }
+
+  smSet(o) {
+    const n = Object.assign({}, this.st(), o);
+    this.setState(Object.assign({ demo: false, smLog: this.cfgStr(n) }, o));
+  }
+
+  num(v, d) { const x = parseFloat(v); return isFinite(x) ? x : d; }
+
+  pinFrac(pin, t) {
+    const id = String(pin);
+    const k = parseInt(id.slice(1), 10) || 1;
+    if (id.charAt(0) === 'D') { return (Math.floor(t / (22 + 7 * k)) + k) % 2; }
+    const v = 0.5 + 0.32 * Math.sin(t / (14 + 4 * k) + k * 1.7) + 0.12 * Math.sin(t / (5 + k) + k);
+    return Math.max(0, Math.min(1, v));
+  }
+
+  gaugeOf(cfg, t) {
+    const mn = this.num(cfg.min, 0);
+    let mx = this.num(cfg.max, 100);
+    if (mx <= mn) { mx = mn + 1; }
+    const fr = this.pinFrac(cfg.pin, t);
+    return { mn: mn, mx: mx, digital: String(cfg.pin).charAt(0) === 'D', fr: fr, val: mn + fr * (mx - mn) };
+  }
+
+  rdist(b, t) {
+    const r = b * Math.PI / 180;
+    const bump = (c, w, v) => { const x = Math.abs(((b - c + 540) % 360) - 180); return x < w ? v * (1 - x / w) : 0; };
+    let d = 150 + 45 * Math.sin(2 * r + 0.6) + 18 * Math.sin(5 * r);
+    d = d - bump(40, 16, 100) - bump(205, 14, 80) - bump(300, 18, 70) - bump(0, 22, 80 + 70 * Math.sin(t / 18));
+    return Math.max(12, d);
+  }
+
+  pt(cx, cy, r, d) { const a = d * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+
+  arc(cx, cy, r, a0, a1) {
+    const p0 = this.pt(cx, cy, r, a0), p1 = this.pt(cx, cy, r, a1);
+    return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+  }
+
+  wedge(a0, a1) {
+    const p0 = this.pt(165, 165, 150, a0), p1 = this.pt(165, 165, 150, a1);
+    return 'M165,165 L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) + ' A150,150 0 0 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+  }
+
+  pts(arr, W, top, bot) {
+    const n = arr.length;
+    return arr.map((v, i) => (i * W / (n - 1)).toFixed(1) + ',' + (bot - Math.max(0, Math.min(100, v)) / 100 * (bot - top)).toFixed(1)).join(' ');
+  }
+
+  patch(key, i, o) {
+    const arr = this.st()[key].map((x, k) => (k === i ? Object.assign({}, x, o) : x));
+    const upd = { demo: false };
+    upd[key] = arr;
+    this.setState(upd);
+  }
+
+  slideFrac(e) {
+    const el = e.currentTarget, r = el.getBoundingClientRect();
+    const k = r.width / (el.offsetWidth || r.width || 1);
+    return Math.max(0, Math.min(1, (e.clientX - r.left - 14 * k) / ((r.width - 28 * k) || 1)));
+  }
+
+  mkSlider(id, val, max, onSet, aria, color) {
+    const f = Math.max(0, Math.min(1, val / max));
+    const pos = 'calc(14px + (100% - 28px) * ' + f.toFixed(3) + ')';
+    return {
+      aria: aria, val: Math.round(val), fillW: pos, thumbL: pos, color: color,
+      down: (e) => { this._sd = id; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { } onSet(Math.round(this.slideFrac(e) * max)); },
+      move: (e) => { if (this._sd === id) { onSet(Math.round(this.slideFrac(e) * max)); } },
+      up: () => { this._sd = null; },
+      key: (e) => {
+        const d = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 1 : ((e.key === 'ArrowLeft' || e.key === 'ArrowDown') ? -1 : 0);
+        if (d) { e.preventDefault(); onSet(Math.max(0, Math.min(max, Math.round(val) + d * Math.max(1, Math.round(max / 20))))); }
+      }
+    };
+  }
+
+  joyPoint(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const k = r.width / 300;
+    let nx = (e.clientX - (r.left + r.width / 2)) / k / 100;
+    let ny = -((e.clientY - (r.top + r.height / 2)) / k) / 100;
+    const mg = Math.hypot(nx, ny);
+    if (mg > 1) { nx = nx / mg; ny = ny / mg; }
+    this.setState({ demo: false, jActive: true, jx: nx, jy: ny });
+  }
+
+  // ---- in-app user guide: plain data, rendered by guideBlock() ----------------------------
+  guideData() {
+    const H = (t) => ({ k: 'h', t: t });
+    const P = (t) => ({ k: 'p', t: t });
+    const N = (t) => ({ k: 'note', t: t });
+    const L = (items) => ({ k: 'list', items: items, ordered: false });
+    const O = (items) => ({ k: 'list', items: items, ordered: true });
+    const C = (t) => ({ k: 'code', t: t });
+    const K = (rows) => ({ k: 'kv', rows: rows });
+    const Q = (rows) => ({ k: 'qa', rows: rows });
+    return [
+      {
+        id: 'start', title: `Quick start`, sub: `Five steps from zero to driving`,
+        blocks: [
+          P(`ESP Control is a remote for an ESP32 board. Every tap, drag and slider move becomes one short line of text, and your ESP reads it and acts on it. The Arduino library RafidEspApp does the reading for you.`),
+          O([
+            `Install the library: in the Arduino IDE choose Sketch > Include Library > Add .ZIP Library and pick RafidEspApp.zip.`,
+            `Open File > Examples > RafidEspApp > RcCarBluetooth (or RcCarWiFi, RcCarBLE).`,
+            `Change the motor pins at the top to match your wiring, pick your board and upload.`,
+            `In this app tap the connection chip at the top, choose your ESP and tap Connect.`,
+            `Open Buttons and hold a button. The car speeds up by your ACC setting and slows down by your DEC setting.`
+          ]),
+          H(`The smallest sketch`),
+          C(`#include <rafidespapp.h>
+#include <rafidespapp_bluetooth.h>
+
+RafidEspBluetooth link("ESP32-CAR");
+RafidEspApp app;
+
+void drive(int left, int right) {
+  // left and right are -100 to 100
+  // send them to your motor driver
+}
+
+void setup() {
+  app.onDrive(drive);
+  app.begin(link);
+}
+
+void loop() { app.update(); }`),
+          N(`Bluetooth Classic works on the original ESP32 only. On an S3, C3 or C6 use rafidespapp_ble.h or rafidespapp_wifi.h (see Connecting).`)
+        ]
+      },
+      {
+        id: 'connect', title: `Connecting`, sub: `Bluetooth, BLE and Wi-Fi`,
+        blocks: [
+          P(`The app talks to the ESP over one link. The commands are the same on all three, so pick the link your board supports.`),
+          K([
+            [`Bluetooth Classic`, `Original ESP32 only (not S3, C3 or C6). ESP side: rafidespapp_bluetooth.h and RafidEspBluetooth link("ESP32-CAR"). App: connection chip, Bluetooth, tap the name. If the app does not list it, pair it in Android Bluetooth settings first.`],
+            [`Bluetooth LE`, `Any ESP32 with BLE. ESP side: rafidespapp_ble.h and RafidEspBLE link("ESP32-CAR"). App: connection chip, Bluetooth (BLE), tap the name.`],
+            [`Wi-Fi`, `Any ESP32. ESP side: rafidespapp_wifi.h and RafidEspWiFi link("ESP32-CAR AP", "12345678"). Join that Wi-Fi network on the phone, then connect to ws://192.168.4.1:81.`]
+          ]),
+          H(`Wi-Fi tips`),
+          L([
+            `The Wi-Fi password must be 8 characters or longer. Leave it out for an open network.`,
+            `Android may leave a Wi-Fi network that has no internet. Choose to keep the connection when it asks.`,
+            `To join your router instead, add true: RafidEspWiFi link("MyRouter", "password", true). The address is printed on Serial.`
+          ]),
+          H(`BLE tip`),
+          P(`Every command must end with a newline. The app sends it, and the library needs it because the phone may split a long line into 20 byte pieces.`)
+        ]
+      },
+      {
+        id: 'pages', title: `Using each page`, sub: `What every screen does`,
+        blocks: [
+          P(`The strip at the top of every page shows the signal strength in dBm and the latency in ms. The chip at the top connects to your ESP, and the gear opens this Settings page.`),
+          K([
+            [`Buttons`, `Hold F, B, L or R. While a button is held the app repeats its command about every 100 ms. The ACC and DEC chip opens Drive tuning.`],
+            [`Joystick`, `Drag the stick: x is steering and y is throttle, both -100 to 100. Letting go sends 0,0.`],
+            [`Drive tuning`, `ACC is how fast the motors speed up and DEC how fast they slow down, 0 to 100. 0 takes about 4 s from zero to full, 100 about 0.2 s. Presets: Soft, Normal, Sport, Instant.`],
+            [`Dashboard`, `Pick a virtual pin for each gauge (D1 to D5 digital, A1 to A4 analog), type any name, set the min and max, and choose how many gauges to show.`],
+            [`Switches`, `Choose how many switches and sliders to show, name them and set each virtual pin number. Switches send 0 or 1, sliders 0 to 100.`],
+            [`Servo arm`, `Set how many servos you have. Servo 1 is the base. Each slider sends an angle from 0 to 180.`],
+            [`Radar`, `Shows the sweep from an ultrasonic sensor. The ESP sends the angle and the distance in cm.`],
+            [`Stepper`, `Jog clockwise or counter-clockwise, move by degrees, go to an angle, zero the position and switch the motor on or off. You can change steps per revolution, microstep, speed, acceleration, invert and hold torque.`]
+          ]),
+          H(`App settings`),
+          P(`Send rate sets how often a held command repeats: 5, 10 or 20 times a second. Line ending chooses LF or CR+LF, and the library accepts both.`)
+        ]
+      },
+      {
+        id: 'commands', title: `Command reference`, sub: `Every line the app sends`,
+        blocks: [
+          P(`One line per action, ending in a newline. Commands are case-sensitive and contain no spaces. The library drops any line of 64 characters or more.`),
+          K([
+            [`F,60   B,60`, `Drive forward or back at 60 percent (0 to 100)`],
+            [`L,60   R,60`, `Spin left or right`],
+            [`S,0`, `Stop. The car slows by the DEC setting`],
+            [`J,40,-80`, `Joystick x and y, -100 to 100`],
+            [`ACC,60`, `Acceleration, 0 to 100`],
+            [`DEC,50`, `Deceleration, 0 to 100`],
+            [`V3=1`, `Switch on virtual pin 3 (0 or 1)`],
+            [`V12=60`, `Slider on virtual pin 12 (0 to 100)`],
+            [`S2=120`, `Servo 2 to 120 degrees (0 to 180)`],
+            [`ST,CFG,200,16,60,300,0,1`, `Stepper settings: steps per revolution, microstep, rpm, acceleration in rpm per second, invert, hold torque`],
+            [`ST,RUN,60`, `Run continuously at 60 rpm. A negative speed turns counter-clockwise`],
+            [`ST,STOP`, `Decelerate to a stop`],
+            [`ST,MOVE,90`, `Turn 90 degrees from here. Negative is counter-clockwise`],
+            [`ST,GOTO,180`, `Turn to an absolute angle`],
+            [`ST,ZERO`, `The current position becomes 0 degrees`],
+            [`ST,EN,1`, `Energise (1) or release (0) the motor driver`]
+          ]),
+          N(`Writing your own parser? Test ACC, DEC and ST, before the single letters, so S,0 is never mixed up with ST,STOP or a servo line.`)
+        ]
+      },
+      {
+        id: 'fromesp', title: `Data from the ESP`, sub: `Dashboard, radar and stepper angle`,
+        blocks: [
+          P(`The ESP sends one text line per value, ending in a newline. The dashboard matches each line to the gauge set to that pin and places the value between the min and max you set.`),
+          K([
+            [`A1=23.4`, `Analog value for the gauge set to A1 (A1 to A4)`],
+            [`D2=1`, `Digital value, 0 or 1, for the gauge set to D2 (D1 to D5)`],
+            [`STP,123.45`, `Stepper angle in degrees, for the dial`],
+            [`RAD,90,57`, `Radar reading: angle 90 degrees, distance 57 cm`]
+          ]),
+          H(`With the library`),
+          C(`app.sendAnalog(1, 23.4);   // A1=23.4
+app.sendDigital(2, true);   // D2=1
+app.sendRadar(90, 57);      // RAD,90,57`),
+          P(`The library sends the stepper angle for you. Send 2 to 10 lines a second at most. RafidEspEvery keeps a steady rate:`),
+          C(`RafidEspEvery every500ms(500);
+
+void loop() {
+  app.update();
+  if (every500ms.ready()) {
+    app.sendAnalog(1, temperature);
+  }
+}`)
+        ]
+      },
+      {
+        id: 'library', title: `Arduino library`, sub: `RafidEspApp: install and use`,
+        blocks: [
+          H(`Install`),
+          O([
+            `Arduino IDE: Sketch > Include Library > Add .ZIP Library, then pick RafidEspApp.zip. Do not unzip it first.`,
+            `You need the esp32 board package by Espressif, version 2.x or 3.x.`,
+            `Extra libraries only if you use them: WebSockets by Markus Sattler (Wi-Fi link) and ESP32Servo by Kevin Harrington (servo and radar examples).`
+          ]),
+          H(`Include and choose a link`),
+          C(`#include <rafidespapp.h>
+
+// then ONE of these:
+#include <rafidespapp_bluetooth.h>
+// RafidEspBluetooth link("ESP32-CAR");
+#include <rafidespapp_ble.h>
+// RafidEspBLE link("ESP32-CAR");
+#include <rafidespapp_wifi.h>
+// RafidEspWiFi link("ESP32-CAR AP", "12345678");
+
+RafidEspApp app;`),
+          H(`Setup and loop`),
+          K([
+            [`app.begin(link)`, `Starts the link. Call once in setup(). Returns false if the link could not start.`],
+            [`app.update()`, `Call in loop() as often as you can. Avoid long delay() calls.`]
+          ]),
+          H(`When the app sends something`),
+          K([
+            [`onDrive(f)`, `void f(int left, int right). Values are -100 to 100 after the ACC and DEC ramp, about 50 times a second.`],
+            [`onVirtual(f)`, `void f(int vpin, int value). A switch (0 or 1) or a slider (0 to 100).`],
+            [`onServo(f)`, `void f(int servo, int angle). Servo 1 and up, angle 0 to 180.`],
+            [`onUnknown(f)`, `void f(const char* line). For your own commands.`],
+            [`onTimeout(f)`, `Called once when no command arrived for the failsafe time.`],
+            [`onResume(f)`, `Called once when commands start again.`],
+            [`mapSwitch(1, 16)`, `Virtual pin 1 switches GPIO 16 by itself. Add false as a third argument for an active-low relay board.`],
+            [`value(12)`, `The last value received for virtual pin 12.`]
+          ]),
+          H(`Drive`),
+          K([
+            [`setAccel(60)  setDecel(50)`, `Starting values, 0 to 100. The app changes them when you move its sliders.`],
+            [`setFailsafeMs(600)`, `Stop if no command arrives for this long. 0 turns it off.`],
+            [`stopDrive()`, `Set the target speed to zero now.`],
+            [`enableRamp(false)`, `Skip the ramp and use the requested speed at once.`]
+          ]),
+          H(`Send to the app`),
+          K([
+            [`sendAnalog(n, value)`, `Dashboard gauge A1 to A4.`],
+            [`sendDigital(n, bool)`, `Dashboard gauge D1 to D5.`],
+            [`sendRadar(angle, cm)`, `Radar page.`],
+            [`sendLine("text")`, `Any line, for your own use.`]
+          ]),
+          H(`Stepper`),
+          K([
+            [`stepperBegin(step, dir, en)`, `Set the pins. The enable pin is optional and active low.`],
+            [`stepperConfig(200, 16, 60, 300)`, `Steps per revolution, microstep, rpm, acceleration in rpm per second. The Stepper page can change them later.`],
+            [`stepperGoto(deg)`, `Go to an absolute angle.`],
+            [`stepperMove(deg)`, `Move from here. Negative is counter-clockwise.`],
+            [`stepperRun(rpm)`, `Run until stopped.`],
+            [`stepperStop()  stepperZero()`, `Decelerate to a stop. Make the current position 0 degrees.`],
+            [`stepperAngle()  stepperBusy()`, `Current angle in degrees. True while moving.`]
+          ]),
+          N(`The stepper pulses are made in software from update(), so keep loop() fast and do not use delay() while the motor moves.`),
+          H(`Motor driver helper`),
+          C(`#include <rafidespapp_motor.h>
+RafidEspMotor left, right;
+
+left.begin(25, 26, 27);      // PWM, IN1, IN2
+right.beginPwmDir(14, 12);   // PWM, DIR
+left.set(60);                // -100 to 100`),
+          H(`Other boards`),
+          P(`You do not need the library. Any board that can read a line of text can be the receiver: split the line on commas, test the first characters and act. The Command reference topic lists every line.`)
+        ]
+      },
+      {
+        id: 'examples', title: `Examples`, sub: `Copy, paste and change the pins`,
+        blocks: [
+          P(`These come with the library: File > Examples > RafidEspApp in the Arduino IDE.`),
+          K([
+            [`RcCarBluetooth`, `RC car with buttons, joystick, acceleration and deceleration`],
+            [`RcCarWiFi`, `The same car over Wi-Fi`],
+            [`RcCarBLE`, `The same car over BLE`],
+            [`DashboardAndSwitches`, `Switches to GPIOs, a slider, live gauges A1 and D2`],
+            [`ServoArm`, `Four-servo arm`],
+            [`StepperControl`, `The Stepper page`],
+            [`RadarServo`, `Ultrasonic sensor on a servo, 0 to 180 degrees`],
+            [`RadarStepper360`, `Ultrasonic sensor on a stepper, full 360 degrees`],
+            [`AllInOne`, `Everything together, to copy parts from`]
+          ]),
+          H(`Dashboard and switches`),
+          C(`#include <rafidespapp.h>
+#include <rafidespapp_bluetooth.h>
+
+RafidEspBluetooth link("ESP32-CAR");
+RafidEspApp app;
+RafidEspEvery every500ms(500);
+
+void onVirtual(int vpin, int value) {
+  if (vpin == 12) Serial.println(value);   // slider, 0 to 100
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(33, INPUT_PULLUP);
+  app.mapSwitch(1, 16);                    // switch 1 -> GPIO 16
+  app.mapSwitch(2, 17);
+  app.onVirtual(onVirtual);
+  app.begin(link);
+}
+
+void loop() {
+  app.update();
+  if (every500ms.ready()) {
+    app.sendAnalog(1, analogRead(34) * 100.0f / 4095.0f);
+    app.sendDigital(2, digitalRead(33) == LOW);
+  }
+}`),
+          H(`Servo arm`),
+          C(`#include <ESP32Servo.h>
+#include <rafidespapp.h>
+#include <rafidespapp_bluetooth.h>
+
+RafidEspBluetooth link("ESP32-ARM");
+RafidEspApp app;
+const int PINS[4] = {13, 12, 14, 27};   // base first
+Servo servos[4];
+
+void onServo(int n, int angle) {
+  if (n >= 1 && n <= 4) servos[n - 1].write(angle);
+}
+
+void setup() {
+  for (int i = 0; i < 4; i++) {
+    servos[i].attach(PINS[i]);
+    servos[i].write(90);
+  }
+  app.onServo(onServo);
+  app.begin(link);
+}
+
+void loop() { app.update(); }`),
+          H(`Stepper`),
+          C(`#include <rafidespapp.h>
+#include <rafidespapp_bluetooth.h>
+
+RafidEspBluetooth link("ESP32-STEPPER");
+RafidEspApp app;
+
+void setup() {
+  app.stepperBegin(26, 27, 14);          // STEP, DIR, EN
+  app.stepperConfig(200, 16, 60, 300);   // steps/rev, microstep, rpm, rpm per s
+  app.begin(link);
+}
+
+void loop() { app.update(); }`),
+          H(`Radar on a servo`),
+          C(`#include <ESP32Servo.h>
+#include <rafidespapp.h>
+#include <rafidespapp_bluetooth.h>
+
+RafidEspBluetooth link("ESP32-RADAR");
+RafidEspApp app;
+RafidEspEvery everyStep(40);
+Servo servo;
+const int TRIG = 12, ECHO = 33;
+
+int readCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long us = pulseIn(ECHO, HIGH, 25000);
+  return us ? (int)(us * 0.0343f / 2) : 0;
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  servo.attach(13);
+  app.begin(link);
+}
+
+void loop() {
+  app.update();
+  static int angle = 0, dir = 2;
+  if (everyStep.ready()) {
+    servo.write(angle);
+    app.sendRadar(angle, readCm());
+    angle += dir;
+    if (angle >= 180 || angle <= 0) dir = -dir;
+  }
+}`),
+          N(`For a full 360 degree radar, put the sensor on a stepper instead. The RadarStepper360 example does this.`)
+        ]
+      },
+      {
+        id: 'wiring', title: `Wiring and power`, sub: `Pins, drivers and supplies`,
+        blocks: [
+          K([
+            [`DC motors`, `Use a driver such as an L298N or TB6612. Example pins: left PWM 25, IN1 26, IN2 27; right PWM 14, IN1 12, IN2 13. If a motor runs the wrong way, add true: left.begin(25, 26, 27, true).`],
+            [`Stepper`, `A4988, DRV8825 or TB6600: STEP to GPIO 26, DIR to 27, EN to 14 (optional). The microstep in the app must match the MS pins on the driver, because the driver does the microstepping. Set the driver current limit for your motor.`],
+            [`Steps per revolution`, `200 for a 1.8 degree motor, 400 for a 0.9 degree motor.`],
+            [`Servos`, `Power them from their own 5 V supply, not from the ESP. Join the grounds.`],
+            [`Ultrasonic sensor`, `HC-SR04: TRIG to 12, ECHO to 33 through a voltage divider. ESP32 pins are 3.3 V only.`],
+            [`Power`, `Run motors and steppers from their own supply and join all grounds. A motor starting on the ESP's own 5 V rail is the usual cause of random resets.`]
+          ])
+        ]
+      },
+      {
+        id: 'safety', title: `Safety and failsafe`, sub: `Read this before you drive`,
+        blocks: [
+          L([
+            `Failsafe: if no command arrives for 600 ms while the car is still being driven, the library sets the car to zero and brakes at the fastest rate, whatever the DEC setting is. A continuous stepper run stops too.`,
+            `Keep the app sending: while a control is held it repeats its command about every 100 ms, and that stream is what keeps the car alive.`,
+            `First tests: lift the wheels off the ground, or run the motors with no load, until you have checked every direction and every stop.`,
+            `Open access: give the Wi-Fi network a password of 8 or more characters before real use. Anyone near can try to pair over Bluetooth.`,
+            `A phone app is not an emergency stop. Put a physical power switch in the motor supply.`
+          ])
+        ]
+      },
+      {
+        id: 'trouble', title: `Troubleshooting`, sub: `Problem and fix`,
+        blocks: [
+          Q([
+            [`Compile error: BluetoothSerial.h not found`, `Your board has no Bluetooth Classic (S3, C3 or C6). Use rafidespapp_ble.h or rafidespapp_wifi.h.`],
+            [`Sketch too big with Bluetooth`, `Tools > Partition Scheme > Huge APP.`],
+            [`App does not find the ESP over Bluetooth`, `Check the device name in the sketch, and pair the ESP in Android Bluetooth settings first.`],
+            [`Wi-Fi connects but nothing moves`, `Join the ESP's network first, keep it when Android asks, then connect to ws://192.168.4.1:81.`],
+            [`BLE commands are ignored`, `Every command must end with a newline.`],
+            [`Car is slow to speed up or stop`, `ACC or DEC is low. Raise them in Drive tuning, or pick Sport or Instant.`],
+            [`Car stops by itself while driving`, `No command arrived for 600 ms. Check the link, or change the time with app.setFailsafeMs().`],
+            [`Dashboard gauge stays empty`, `The gauge pin must match the pin you send: the A1 gauge needs sendAnalog(1, ...). Each line needs a newline.`],
+            [`Stepper hums but does not turn`, `Speed or acceleration is too high, or the driver current is too low. Lower them in the app.`],
+            [`Stepper angle is wrong by a fixed factor`, `Steps per revolution or microstep in the app does not match the driver.`],
+            [`Stepper does nothing at all`, `The Motor switch is off in the app, or EN is wired wrong. The library drives EN low to enable.`],
+            [`Stepper is rough at high speed`, `The pulses come from software. Keep loop() fast and avoid delay().`],
+            [`I have a 28BYJ-48 with a ULN2003 board`, `The built-in stepper needs a STEP and DIR driver (A4988, DRV8825, TB6600). Use another stepper library for ULN2003.`],
+            [`Servo jitters`, `Weak supply or no common ground. Give it its own 5 V supply.`],
+            [`Random resets when the motors start`, `Power the motors from their own supply and join the grounds.`]
+          ])
+        ]
+      },
+      {
+        id: 'about', title: `About`, sub: `Version, credits and contact`,
+        blocks: [
+          K([
+            [`App`, `ESP Control, preview build`],
+            [`Library`, `RafidEspApp 1.0.0, header rafidespapp.h`],
+            [`Made by`, `Rafid, 01717619164`]
+          ]),
+          P(`To report a problem, send the exact error message, your board and the esp32 core version on WhatsApp. The button is at the top of Settings.`)
+        ]
+      }
+    ];
+  }
+
+  guideBlock(tid, b, i) {
+    const s = this.st();
+    const id = tid + '-' + i;
+    const o = {
+      isH: false, isP: false, isNote: false, isList: false, isKv: false, isQa: false, isCode: false,
+      text: '', items: [], rows: [], copy: () => { }, copyLabel: 'Copy', copyBg: 'rgba(255,255,255,0.08)', copyColor: '#eef2ff'
+    };
+    if (b.k === 'h') { o.isH = true; o.text = b.t; }
+    else if (b.k === 'p') { o.isP = true; o.text = b.t; }
+    else if (b.k === 'note') { o.isNote = true; o.text = b.t; }
+    else if (b.k === 'list') { o.isList = true; o.items = b.items.map((t, n) => ({ mark: b.ordered ? String(n + 1) : '•', text: t })); }
+    else if (b.k === 'kv') { o.isKv = true; o.rows = b.rows.map((r) => ({ k: r[0], v: r[1] })); }
+    else if (b.k === 'qa') { o.isQa = true; o.rows = b.rows.map((r) => ({ q: r[0], a: r[1] })); }
+    else if (b.k === 'code') {
+      const ok = s.copied === id, no = s.copied === 'x' + id;
+      o.isCode = true; o.text = b.t;
+      o.copyLabel = ok ? 'Copied' : (no ? 'Select and copy' : 'Copy');
+      o.copyBg = ok ? 'linear-gradient(135deg,#a3e635,#2dd4bf)' : 'rgba(255,255,255,0.08)';
+      o.copyColor = ok ? '#04101f' : '#eef2ff';
+      o.copy = () => this.copyText(id, b.t);
+    }
+    return o;
+  }
+
+  copyText(id, text) {
+    const done = (ok) => {
+      this.setState({ copied: ok ? id : 'x' + id });
+      setTimeout(() => { const c = this.state; if (c && (c.copied === id || c.copied === 'x' + id)) { this.setState({ copied: '' }); } }, 1600);
+    };
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+  }
+
+  renderVals() {
+    const s = this.st();
+    const t = s.t, speed = s.speed;
+    const set = (o) => this.setState(Object.assign({ demo: false }, o));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const jp = Math.min(1, Math.hypot(s.jx, s.jy));
+    const z2 = (n) => (n < 10 ? '0' : '') + n;
+
+    const TAB = {
+      buttons: { label: 'Buttons', icon: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', c: '#22d3ee', c2: '#3b82f6', a: '34,211,238', b: '59,130,246' },
+      joystick: { label: 'Joystick', icon: 'M12 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 9v5M6 14h12M7 14l-1.5 6h13L17 14', c: '#ff3d9a', c2: '#8b5cf6', a: '255,61,154', b: '139,92,246' },
+      dashboard: { label: 'Dashboard', icon: 'M4 17a8.5 8.5 0 1 1 16 0M12 15l4-6', c: '#a3e635', c2: '#2dd4bf', a: '163,230,53', b: '45,212,191' },
+      switches: { label: 'Switches', icon: 'M7 7h10a5 5 0 0 1 0 10H7a5 5 0 0 1 0-10zM17 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', c: '#fbbf24', c2: '#fb923c', a: '251,191,36', b: '251,146,60' },
+      servo: { label: 'Servo arm', icon: 'M4 20h10M9 20v-5l5-7 5 3', c: '#60a5fa', c2: '#6366f1', a: '96,165,250', b: '99,102,241' },
+      radar: { label: 'Radar', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 12l6-6M12 7.5a4.5 4.5 0 1 0 4.5 4.5', c: '#34d399', c2: '#06b6d4', a: '52,211,153', b: '6,182,212' },
+      stepper: { label: 'Stepper', icon: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1', c: '#fb7185', c2: '#f97316', a: '251,113,133', b: '249,115,22' },
+      settings: { label: 'Settings', icon: '', c: '#a78bfa', c2: '#6366f1', a: '167,139,250', b: '99,102,241' }
+    };
+    const m = TAB[s.tab] || TAB.buttons;
+
+    const nav = ['buttons', 'joystick', 'dashboard', 'switches', 'servo', 'radar', 'stepper'].map((id) => {
+      const q = TAB[id], on = s.tab === id;
+      return {
+        label: q.label, icon: q.icon, on: on, flex: on ? '1.6' : '1', ld: on ? 'block' : 'none',
+        color: on ? '#04101f' : '#aab6dc',
+        bg: on ? 'linear-gradient(135deg,' + q.c + ',' + q.c2 + ')' : 'transparent',
+        shadow: on ? '0 0 20px rgba(' + q.a + ',0.55)' : 'none',
+        click: () => this.setState({ tab: id, demo: false, sheet: false, tune: false })
+      };
+    });
+
+    // connection and shared status strip
+    const BT = 'M7 7l10 10-5 5V2l5 5L7 17';
+    const WF = 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01';
+    const DEVS = {
+      bt: [
+        { name: 'ESP32-CAR', detail: 'A4:CF:12:9B:3E:50', rssi: -58 },
+        { name: 'ESP32_Rover', detail: '24:6F:28:AA:10:C2', rssi: -71 },
+        { name: 'HC-05', detail: '98:D3:31:FD:22:7A', rssi: -80 }
+      ],
+      wifi: [
+        { name: 'ESP32-CAR AP', detail: '192.168.4.1 : 81', rssi: -49 },
+        { name: 'esp-car.local', detail: '192.168.0.112 : 81', rssi: -62 },
+        { name: 'Rover-Net', detail: '192.168.1.45 : 80', rssi: -77 }
+      ]
+    };
+    const list = DEVS[s.mode];
+    const cur = list[s.dev] || list[0];
+    const barsFor = (r) => r > -55 ? 4 : r > -65 ? 3 : r > -75 ? 2 : 1;
+    const devRows = list.map((d, i) => {
+      const on = i === s.dev && s.connected, nb = barsFor(d.rssi);
+      return {
+        name: d.name, detail: d.detail, status: on ? 'Connected' : d.rssi + ' dBm',
+        statusColor: on ? '#a3e635' : '#9aa8d0',
+        bg: on ? 'rgba(163,230,53,0.10)' : 'rgba(255,255,255,0.05)',
+        border: on ? 'rgba(163,230,53,0.7)' : 'rgba(255,255,255,0.12)',
+        sb: [1, 2, 3, 4].map((k) => ({ h: 4 + k * 3.5, bg: k <= nb ? '#a3e635' : 'rgba(255,255,255,0.2)' })),
+        pick: () => set({ dev: i, connected: true, sheet: false })
+      };
+    });
+    const segs = [
+      { label: 'Bluetooth', icon: BT, id: 'bt' },
+      { label: 'Wi-Fi', icon: WF, id: 'wifi' }
+    ].map((q) => ({
+      label: q.label, icon: q.icon, on: s.mode === q.id,
+      bg: s.mode === q.id ? 'linear-gradient(135deg,#22d3ee,#6366f1)' : 'transparent',
+      color: s.mode === q.id ? '#04101f' : '#c4cdf0',
+      click: () => set({ mode: q.id, dev: 0, sheet: true })
+    }));
+    const rssi = Math.round(cur.rssi + 3 * Math.sin(t / 7));
+    const nbS = barsFor(rssi);
+    const sigBars = [1, 2, 3, 4].map((k) => ({ h: 6 + k * 4, bg: k <= nbS ? '#a3e635' : 'rgba(255,255,255,0.18)' }));
+    const lastPing = Math.round(s.p[s.p.length - 1]);
+
+    // buttons screen
+    const held = s.held;
+    const steer = held === 'L' ? -24 : held === 'R' ? 24 : 0;
+    const moving = speed > 6;
+    const dashes = [];
+    for (let side = 0; side < 2; side++) {
+      for (let i = 0; i < 5; i++) { dashes.push({ x: side ? 276 : 70, y: Math.round(((i * 52 + s.road) % 260) - 30) }); }
+    }
+    const padDef = [
+      null, ['F', 'Forward', 'M12 19V5M5 12l7-7 7 7'], null,
+      ['L', 'Left', 'M19 12H5M12 5l-7 7 7 7'], ['S', 'Stop', 'M7 7h10v10H7z'], ['R', 'Right', 'M5 12h14M12 5l7 7-7 7'],
+      null, ['B', 'Back', 'M12 5v14M19 12l-7 7-7-7'], null
+    ];
+    const pad = padDef.map((d) => {
+      if (!d) { return { show: false, aria: '', icon: '', bg: '', border: '', shadow: '', ic: '', radius: '0', scale: 1, down: null, up: null, click: null }; }
+      const id = d[0], stop = id === 'S', on = held === id;
+      const release = () => { this._pu = Date.now(); if (this.state && this.state.held === id) { this.setState({ held: '' }); } };
+      const act = () => { if (stop) { set({ held: '', boost: false }); } else { set({ held: id }); } };
+      return {
+        show: true, aria: d[1], icon: d[2],
+        radius: stop ? '50%' : '24px',
+        bg: stop ? (on ? 'linear-gradient(145deg,#ff5470,#ff3d9a)' : 'linear-gradient(145deg,rgba(255,84,112,0.28),rgba(255,61,154,0.14))')
+          : (on ? 'linear-gradient(145deg,#22d3ee,#3b82f6)' : 'linear-gradient(145deg,rgba(34,211,238,0.22),rgba(59,130,246,0.12))'),
+        border: stop ? 'rgba(255,84,112,0.6)' : 'rgba(34,211,238,0.42)',
+        shadow: on ? (stop ? '0 0 30px rgba(255,84,112,0.75)' : '0 0 30px rgba(34,211,238,0.75),inset 0 0 12px rgba(255,255,255,0.35)') : '0 6px 14px rgba(0,0,0,0.35)',
+        ic: on ? '#04101f' : (stop ? '#ff8a9d' : '#67e8f9'),
+        scale: on ? 0.95 : 1,
+        down: act, up: stop ? null : release,
+        click: () => {
+          if (Date.now() - (this._pu || 0) < 400) { return; }
+          act();
+          if (!stop) { setTimeout(() => { if (this.state && this.state.held === id) { this.setState({ held: '' }); } }, 500); }
+        }
+      };
+    });
+    const acts = [
+      { label: 'Lights', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z', on: s.lights, c: '#fbbf24', c2: '#fb923c', a: '251,191,36', click: () => set({ lights: !s.lights }) },
+      { label: 'Horn', icon: 'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12', on: s.horn, c: '#a78bfa', c2: '#8b5cf6', a: '167,139,250', click: () => { set({ horn: true }); setTimeout(() => this.setState({ horn: false }), 600); } },
+      { label: 'Boost', icon: 'M13 2L4 14h7l-1 8 9-12h-7z', on: s.boost, c: '#ff7a45', c2: '#ff3d9a', a: '255,122,69', click: () => set({ boost: !s.boost }) }
+    ].map((q) => ({
+      label: q.label, icon: q.icon, on: q.on, click: q.click,
+      bg: q.on ? 'linear-gradient(135deg,' + q.c + ',' + q.c2 + ')' : 'rgba(255,255,255,0.06)',
+      border: q.on ? 'rgba(' + q.a + ',0.9)' : 'rgba(255,255,255,0.14)',
+      shadow: q.on ? '0 0 22px rgba(' + q.a + ',0.6)' : 'none',
+      tc: q.on ? '#04101f' : '#eef2ff',
+      ic: q.on ? '#04101f' : q.c
+    }));
+    const gcol = ['#22d3ee', '#38bdf8', '#a78bfa', '#f472b6', '#ff3d9a'];
+    const gears = [1, 2, 3, 4, 5].map((i) => ({
+      n: i, aria: 'Gear ' + i, on: i <= s.gear,
+      bg: i <= s.gear ? gcol[i - 1] : 'rgba(255,255,255,0.10)',
+      glow: i <= s.gear ? '0 0 14px ' + gcol[i - 1] + '88' : 'none',
+      tc: i <= s.gear ? '#04101f' : '#aab6dc',
+      click: () => set({ gear: i })
+    }));
+    const pwrCmd = Math.round(s.gear * 20 * (s.boost ? 1.2 : 1));
+    const cmdBtn = held ? held + ',' + pwrCmd : 'S,0';
+
+    // joystick screen
+    const ang = jp > 0.03 ? (Math.round(Math.atan2(s.jy, s.jx) * 180 / Math.PI) + 360) % 360 : 0;
+    const kx = s.jx * 100, ky = -s.jy * 100;
+    const bar = (v, nm) => {
+      const p = Math.round(v * 100), half = Math.abs(p) / 2;
+      return { name: nm, val: (p > 0 ? '+' : '') + p + '%', left: (p >= 0 ? 50 : 50 - half) + '%', width: half + '%', bg: p >= 0 ? 'linear-gradient(90deg,#ff3d9a,#8b5cf6)' : 'linear-gradient(90deg,#fbbf24,#fb923c)' };
+    };
+    const motors = [bar(s.mL / 100, 'MOTOR L'), bar(s.mR / 100, 'MOTOR R')];
+    const reads = [
+      { k: 'X', v: Math.round(s.jx * 100), c: '#22d3ee' },
+      { k: 'Y', v: Math.round(s.jy * 100), c: '#a3e635' },
+      { k: 'ANGLE', v: ang + '°', c: '#fbbf24' },
+      { k: 'POWER', v: Math.round(jp * 100) + '%', c: '#ff3d9a' }
+    ];
+    const joyTicks = [];
+    for (let i = 0; i < 36; i++) {
+      const a = i * 10, len = i % 3 === 0 ? 10 : 6, p = this.pt(150, 150, 138 - len / 2, a);
+      joyTicks.push({ x: (p[0] - 1).toFixed(1), y: (p[1] - len / 2).toFixed(1), len: len, rot: a + 90 });
+    }
+    const cmdJoy = s.jActive ? 'J,' + Math.round(s.jx * 100) + ',' + Math.round(s.jy * 100) : 'J,0,0';
+
+    // dashboard: configurable gauges on virtual pins
+    const GC = ['#22d3ee', '#ff3d9a', '#a3e635', '#fbbf24'];
+    const GR = ['34,211,238', '255,61,154', '163,230,53', '251,191,36'];
+    const fmt = (v, span) => (span >= 50 ? v.toFixed(0) : span >= 5 ? v.toFixed(1) : v.toFixed(2));
+    const selG = Math.min(s.dashSel, s.dashCount - 1);
+    const gTrack = this.arc(60, 56, 44, 150, 390);
+    const gauges = s.g.slice(0, s.dashCount).map((cfg, i) => {
+      const gd = this.gaugeOf(cfg, t), sel = s.dashEdit && i === selG;
+      const nm = cfg.name || ('Gauge ' + (i + 1));
+      const span = gd.mx - gd.mn;
+      return {
+        name: nm, pin: cfg.pin, color: GC[i],
+        aria: nm + ', pin ' + cfg.pin + (s.dashEdit ? ', tap to edit' : ''),
+        pinBg: 'rgba(' + GR[i] + ',0.16)',
+        track: gTrack, arc: this.arc(60, 56, 44, 150, Math.max(150.6, 150 + 240 * gd.fr)),
+        valText: gd.digital ? (gd.fr >= 0.5 ? 'HIGH' : 'LOW') : fmt(gd.val, span),
+        unit: gd.digital ? '' : cfg.unit,
+        minT: gd.digital ? 'LOW' : fmt(gd.mn, span), maxT: gd.digital ? 'HIGH' : fmt(gd.mx, span),
+        bg: 'linear-gradient(160deg,rgba(' + GR[i] + ',0.16),rgba(255,255,255,0.03))',
+        border: sel ? 'rgba(255,255,255,0.95)' : 'rgba(' + GR[i] + ',0.38)',
+        shadow: sel ? '0 0 0 3px rgba(255,255,255,0.22)' : 'none',
+        pick: () => set({ dashSel: i, dashEdit: true })
+      };
+    });
+    const edCfg = s.g[selG];
+    const patchG = (o) => this.patch('g', selG, o);
+    const ed = {
+      title: 'Gauge ' + (selG + 1), name: edCfg.name, unit: edCfg.unit, min: edCfg.min, max: edCfg.max,
+      setName: (e) => patchG({ name: e.target.value.slice(0, 16) }),
+      setUnit: (e) => patchG({ unit: e.target.value.slice(0, 5) }),
+      setMin: (e) => patchG({ min: e.target.value.replace(/[^0-9.\-]/g, '').slice(0, 8) }),
+      setMax: (e) => patchG({ max: e.target.value.replace(/[^0-9.\-]/g, '').slice(0, 8) })
+    };
+    const pinChip = (id) => {
+      const on = edCfg.pin === id;
+      return { label: id, on: on, bg: on ? GC[selG] : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff', click: () => patchG({ pin: id }) };
+    };
+    const dPins = ['D1', 'D2', 'D3', 'D4', 'D5'].map(pinChip);
+    const aPins = ['A1', 'A2', 'A3', 'A4'].map(pinChip);
+    const counts = [1, 2, 3, 4].map((n) => ({
+      n: n, on: s.dashCount === n,
+      bg: s.dashCount === n ? 'linear-gradient(135deg,#a3e635,#2dd4bf)' : 'rgba(255,255,255,0.08)',
+      color: s.dashCount === n ? '#04101f' : '#dbe3ff',
+      click: () => set({ dashCount: n, dashSel: Math.min(s.dashSel, n - 1) })
+    }));
+    const gSel = s.g.slice(0, s.dashCount).map((cfg, i) => ({
+      label: 'G' + (i + 1), on: i === selG,
+      bg: i === selG ? GC[i] : 'rgba(255,255,255,0.08)',
+      color: i === selG ? '#04101f' : GC[i],
+      click: () => set({ dashSel: i })
+    }));
+    const ptsA = this.pts(s.a, 326, 6, 102), ptsB = this.pts(s.b, 326, 6, 102);
+    const lastA = ptsA.split(' ').pop().split(',');
+    const upS = 3725 + Math.floor(t * 0.12);
+    const uptime = z2(Math.floor(upS / 3600)) + ':' + z2(Math.floor(upS / 60) % 60) + ':' + z2(upS % 60);
+
+    // switches: configurable on/off switches and linear controllers
+    const SWI = [
+      'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+      'M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M12 10.5C12 6 13.5 4 15.5 4S17 7 14 9M13.5 12C18 12 20 13.5 20 15.5S17 17 15 14M12 13.5C12 18 10.5 20 8.5 20S7 17 10 15M10.5 12C6 12 4 10.5 4 8.5S7 7 9 10',
+      'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
+      'M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z',
+      'M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4',
+      'M12 3v8M7 6.5a8 8 0 1 0 10 0',
+      'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5',
+      'M13 2L4 14h7l-1 8 9-12h-7z'
+    ];
+    const SWC = ['#22d3ee', '#2dd4bf', '#fbbf24', '#ff3d9a', '#a78bfa', '#a3e635', '#60a5fa', '#fb923c'];
+    const SWR = ['34,211,238', '45,212,191', '251,191,36', '255,61,154', '167,139,250', '163,230,53', '96,165,250', '251,146,60'];
+    const SLC = ['#22d3ee', '#ff3d9a', '#a3e635', '#fbbf24'];
+    const SLR = ['34,211,238', '255,61,154', '163,230,53', '251,191,36'];
+    let sk = s.swSel.charAt(0), si = parseInt(s.swSel.slice(1), 10) || 0;
+    if (sk === 's' && si >= s.swN) { if (s.swN > 0) { si = 0; } else if (s.slN > 0) { sk = 'l'; si = 0; } else { sk = ''; } }
+    else if (sk === 'l' && si >= s.slN) { if (s.slN > 0) { si = 0; } else if (s.swN > 0) { sk = 's'; si = 0; } else { sk = ''; } }
+    const swCards = s.swCfg.slice(0, s.swN).map((cfg, i) => {
+      const on = !!s.sw[i], isSel = s.swEdit && sk === 's' && si === i;
+      const nm = cfg.name || ('Switch ' + (i + 1));
+      const pinT = 'V' + (cfg.pin || '0');
+      return {
+        name: nm, meta: pinT, icon: SWI[i], on: on,
+        bg: on ? 'linear-gradient(145deg,rgba(' + SWR[i] + ',0.24),rgba(' + SWR[i] + ',0.06))' : 'rgba(255,255,255,0.05)',
+        border: isSel ? '#ffffff' : (on ? 'rgba(' + SWR[i] + ',0.75)' : 'rgba(255,255,255,0.12)'),
+        shadow: isSel ? '0 0 0 3px rgba(255,255,255,0.25)' : (on ? '0 0 24px rgba(' + SWR[i] + ',0.28)' : 'none'),
+        iconBg: on ? SWC[i] : 'rgba(255,255,255,0.08)',
+        iconColor: on ? '#04101f' : SWC[i],
+        jc: on ? 'flex-end' : 'flex-start',
+        track: on ? SWC[i] : 'rgba(255,255,255,0.16)',
+        knob: on ? '#04101f' : '#aab6dc',
+        state: on ? 'ON' : 'OFF',
+        stateColor: on ? SWC[i] : '#9aa8d0',
+        click: s.swEdit ? () => set({ swSel: 's' + i }) : () => { const arr = this.st().sw.slice(); arr[i] = !arr[i]; set({ sw: arr, swLog: pinT + '=' + (arr[i] ? 1 : 0) }); }
+      };
+    });
+    const sliders = s.slCfg.slice(0, s.slN).map((cfg, i) => {
+      const isSel = s.swEdit && sk === 'l' && si === i;
+      const nm = cfg.name || ('Slider ' + (i + 1));
+      const pinT = 'V' + (cfg.pin || '0');
+      const sl = this.mkSlider('sl' + i, s.sl[i], 100, (v) => { const arr = this.st().sl.slice(); arr[i] = v; this.setState({ sl: arr, demo: false, swLog: pinT + '=' + v }); }, nm, SLC[i]);
+      return Object.assign(sl, {
+        name: nm, meta: pinT, valText: sl.val + '%',
+        border: isSel ? '#ffffff' : 'rgba(' + SLR[i] + ',0.4)',
+        shadow: isSel ? '0 0 0 3px rgba(255,255,255,0.25)' : 'none',
+        bg: 'linear-gradient(160deg,rgba(' + SLR[i] + ',0.12),rgba(255,255,255,0.03))',
+        pinBg: 'rgba(' + SLR[i] + ',0.16)',
+        glow: SLC[i],
+        pick: () => { if (s.swEdit) { set({ swSel: 'l' + i }); } }
+      });
+    });
+    let ed2 = { has: false, none: true, title: '', color: '#fbbf24', name: '', pin: '', setName: null, setPin: null };
+    if (sk) {
+      const key = sk === 's' ? 'swCfg' : 'slCfg', cfg2 = s[key][si];
+      ed2 = {
+        has: true, none: false, title: (sk === 's' ? 'Switch ' : 'Slider ') + (si + 1),
+        color: sk === 's' ? SWC[si] : SLC[si], name: cfg2.name, pin: cfg2.pin,
+        setName: (e) => this.patch(key, si, { name: e.target.value.slice(0, 16) }),
+        setPin: (e) => this.patch(key, si, { pin: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) })
+      };
+    }
+    const onCount = s.sw.slice(0, s.swN).filter((v) => v).length;
+    const swSegs = s.sw.slice(0, s.swN).map((v, i) => ({ bg: v ? SWC[i] : 'rgba(255,255,255,0.10)', glow: v ? '0 0 10px rgba(' + SWR[i] + ',0.7)' : 'none' }));
+
+    // servo arm
+    const SVN = ['Base', 'Shoulder', 'Elbow', 'Wrist', 'Gripper', 'Wrist roll'];
+    const SVC = ['#60a5fa', '#a78bfa', '#ff3d9a', '#fbbf24', '#a3e635', '#22d3ee'];
+    const amp = (s.demo && s.tab === 'servo') ? 25 * Math.max(0, 1 - t / 45) : 0;
+    const eff = s.sv.map((v, i) => clamp(v + amp * Math.sin(t / 5 + i * 1.3), 0, 180));
+    const svRows = SVN.slice(0, s.svN).map((nm, i) => {
+      const sl = this.mkSlider('sv' + i, eff[i], 180, (v) => { const arr = this.st().sv.slice(); arr[i] = v; this.setState({ sv: arr, demo: false, svLog: 'S' + (i + 1) + '=' + v }); }, nm + ' angle', SVC[i]);
+      return Object.assign(sl, { n: i + 1, name: nm, deg: Math.round(eff[i]), pulse: Math.round(500 + eff[i] / 180 * 2000), glow: SVC[i] });
+    });
+    const arm = {
+      t1: 'translate(100 174) rotate(' + (-eff[1]).toFixed(1) + ')',
+      t2: 'translate(70 0) rotate(' + (eff[2] - 90).toFixed(1) + ')',
+      t3: 'translate(62 0) rotate(' + (eff[3] - 90).toFixed(1) + ')',
+      o1: s.svN >= 2 ? 1 : 0, o2: s.svN >= 3 ? 1 : 0, o3: s.svN >= 4 ? 1 : 0, o4: s.svN >= 5 ? 1 : 0,
+      fy1: (-(9 + eff[4] / 180 * 12)).toFixed(1), fy2: (3 + eff[4] / 180 * 12).toFixed(1),
+      bx: (300 + 24 * Math.cos(-eff[0] * Math.PI / 180)).toFixed(1), by: (50 + 24 * Math.sin(-eff[0] * Math.PI / 180)).toFixed(1),
+      baseDeg: Math.round(eff[0])
+    };
+
+    // radar
+    let dots = [], ringLabels = [], radarInfo = '';
+    const range = s.rrange;
+    const dF = this.rdist(0, t), dR = this.rdist(90, t), dB = this.rdist(180, t), dL = this.rdist(270, t);
+    const stCol = (d) => (d < 45 ? '#ff5470' : d < 80 ? '#fbbf24' : '#34d399');
+    const stRgb = (d) => (d < 45 ? '255,84,112' : d < 80 ? '251,191,36' : '52,211,153');
+    const dirs = [['FRONT', dF], ['RIGHT', dR], ['BACK', dB], ['LEFT', dL]].map((q) => ({ k: q[0], v: Math.round(q[1]), c: stCol(q[1]) }));
+    if (s.tab === 'radar') {
+      let nd = 9999, nbear = 0;
+      for (let i = 0; i < 90; i++) {
+        const b = i * 4, th = (b - 90 + 360) % 360, d = this.rdist(b, t);
+        if (d < nd) { nd = d; nbear = b; }
+        const vis = d <= range;
+        const pp = this.pt(165, 165, Math.min(d / range, 1) * 150, th);
+        const delta = (s.ra - th + 360) % 360;
+        const op = vis && delta < 250 ? (1 - delta / 250) : 0;
+        dots.push({ x: (pp[0] - 3).toFixed(1), y: (pp[1] - 3).toFixed(1), op: op.toFixed(2), c: d < 60 ? '#ff5470' : d < 110 ? '#fbbf24' : '#34d399' });
+      }
+      ringLabels = [1, 2, 3, 4].map((k) => ({ y: (165 - 37.5 * k - 13).toFixed(1), t: Math.round(range * k / 4) + (k === 4 ? ' cm' : '') }));
+      radarInfo = 'Nearest ' + Math.round(nd) + ' cm at ' + nbear + '° · sweep ' + Math.round((s.ra + 90) % 360) + '°';
+    }
+    const tip = this.pt(165, 165, 150, s.ra);
+    const rangeSegs = [100, 200, 400].map((v) => ({
+      label: v + ' cm', on: range === v,
+      bg: range === v ? 'linear-gradient(135deg,#34d399,#06b6d4)' : 'transparent',
+      color: range === v ? '#04101f' : '#c4cdf0',
+      click: () => set({ rrange: v })
+    }));
+    const rateSegs = [['Slow', 4], ['Normal', 7], ['Fast', 12]].map((q) => ({
+      label: q[0], on: s.rrate === q[1],
+      bg: s.rrate === q[1] ? 'linear-gradient(135deg,#34d399,#06b6d4)' : 'transparent',
+      color: s.rrate === q[1] ? '#04101f' : '#c4cdf0',
+      click: () => set({ rrate: q[1] })
+    }));
+
+    // stepper
+    const smSprN = Math.max(1, Math.round(this.num(s.smSpr, 200)));
+    const smMicroTotal = smSprN * s.smMicro;
+    const smAng = ((s.smPos % 360) + 360) % 360;
+    const smTgtAng = ((s.smTgt % 360) + 360) % 360;
+    const smMoving = Math.abs(s.smVel) > 0.5;
+    const smTp = this.pt(110, 110, 100, smTgtAng - 90);
+    if (!this._smTicks) {
+      let td = '';
+      for (let i = 0; i < 72; i++) {
+        const ta = i * 5 - 90, r1 = i % 6 === 0 ? 80 : 88, q1 = this.pt(110, 110, r1, ta), q2 = this.pt(110, 110, 96, ta);
+        td += 'M' + q1[0].toFixed(1) + ' ' + q1[1].toFixed(1) + 'L' + q2[0].toFixed(1) + ' ' + q2[1].toFixed(1);
+      }
+      this._smTicks = td;
+    }
+    const smDir = !s.smEn ? 'FREE' : smMoving ? (s.smVel > 0 ? 'CW' : 'CCW') : (s.smHold ? 'HOLD' : 'IDLE');
+    const smDirColor = smDir === 'CW' || smDir === 'CCW' ? '#a3e635' : smDir === 'FREE' ? '#ff8a9d' : '#67e8f9';
+    const smStop = () => this.setState({ demo: false, smMode: 'run', smRun: 0, smLog: 'ST,STOP' });
+    const jogDef = [
+      [-1, 'CCW', 'Run counter-clockwise, hold', 'M1 4v6h6M3.51 15a9 9 0 1 0 2.13-9.36L1 10'],
+      [0, 'STOP', 'Stop', 'M7 7h10v10H7z'],
+      [1, 'CW', 'Run clockwise, hold', 'M23 4v6h-6M20.49 15a9 9 0 1 1-2.13-9.36L23 10']
+    ];
+    const jogs = jogDef.map((d) => {
+      const dv = d[0], stopBtn = dv === 0;
+      const on = stopBtn ? false : (s.smMode === 'run' && s.smRun === dv);
+      const start = () => { const c = this.st(); if (!c.smEn) { return; } this.setState({ demo: false, smMode: 'run', smRun: dv, smLog: 'ST,RUN,' + (dv * c.smRpm) }); };
+      const end = () => { this._pu = Date.now(); const c = this.st(); if (c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); } };
+      return {
+        label: d[1], aria: d[2], icon: d[3], on: on,
+        bg: stopBtn ? 'linear-gradient(145deg,rgba(255,84,112,0.28),rgba(255,61,154,0.14))' : (on ? 'linear-gradient(145deg,#fb7185,#f97316)' : 'linear-gradient(145deg,rgba(251,113,133,0.22),rgba(249,115,22,0.10))'),
+        border: stopBtn ? 'rgba(255,84,112,0.6)' : 'rgba(251,113,133,0.45)',
+        shadow: on ? '0 0 26px rgba(251,113,133,0.7)' : '0 6px 14px rgba(0,0,0,0.35)',
+        ic: on ? '#04101f' : (stopBtn ? '#ff8a9d' : '#fda4af'),
+        down: stopBtn ? smStop : start, up: stopBtn ? null : end,
+        click: stopBtn ? smStop : () => {
+          if (Date.now() - (this._pu || 0) < 400) { return; }
+          start();
+          setTimeout(() => { const c = this.state; if (c && c.smMode === 'run' && c.smRun === dv) { this.setState({ smRun: 0, smLog: 'ST,STOP' }); } }, 500);
+        }
+      };
+    });
+    const moveDeg = () => Math.abs(this.num(this.st().smMove, 0));
+    const doMove = (sg) => () => {
+      const c = this.st(); if (!c.smEn) { return; }
+      const dgv = moveDeg() * sg; if (!dgv) { return; }
+      this.setState({ demo: false, smMode: 'goto', smTgt: c.smPos + dgv, smLog: 'ST,MOVE,' + dgv });
+    };
+    const chipStyle = (on) => ({ bg: on ? 'linear-gradient(135deg,#fb7185,#f97316)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' });
+    const moveChips = [1, 10, 45, 90, 180, 360].map((n) => {
+      const on = this.num(s.smMove, -1) === n;
+      return Object.assign({ label: n + '°', on: on, click: () => this.setState({ demo: false, smMove: String(n) }) }, chipStyle(on));
+    });
+    const sprChips = [200, 400, 2048].map((n) => {
+      const on = smSprN === n;
+      return Object.assign({ label: String(n), on: on, click: () => this.smSet({ smSpr: String(n) }) }, chipStyle(on));
+    });
+    const microChips = [1, 2, 4, 8, 16, 32].map((n) => {
+      const on = s.smMicro === n;
+      return Object.assign({ label: n === 1 ? 'Full' : '1/' + n, on: on, click: () => this.smSet({ smMicro: n }) }, chipStyle(on));
+    });
+    const toggleOf = (name, desc, on, click) => ({
+      name: name, desc: desc, on: on, click: click,
+      jc: on ? 'flex-end' : 'flex-start', track: on ? '#fb7185' : 'rgba(255,255,255,0.16)', knob: on ? '#04101f' : '#aab6dc'
+    });
+    const smToggles = [
+      toggleOf('Invert direction', 'Flip CW and CCW if the wiring turns the wrong way', s.smInv, () => this.smSet({ smInv: !this.st().smInv })),
+      toggleOf('Hold torque when idle', 'Keep the coils powered so the shaft stays put', s.smHold, () => this.smSet({ smHold: !this.st().smHold }))
+    ];
+    const mkSm = (id, val, max, key, minV, color, aria) => {
+      const sl = this.mkSlider(id, val, max, (v) => { const o = {}; o[key] = Math.max(minV, v); this.smSet(o); }, aria, color);
+      return sl;
+    };
+    const smSpeed = Object.assign(mkSm('smrpm', s.smRpm, 300, 'smRpm', 1, '#fb7185', 'Stepper speed in rpm'), {
+      valText: s.smRpm + ' rpm', sub: Math.round(s.smRpm * smMicroTotal / 60) + ' steps/s · ' + (s.smRpm * 6) + '°/s'
+    });
+    const smAccel = Object.assign(mkSm('smacc', s.smAcc, 1000, 'smAcc', 10, '#fb923c', 'Stepper acceleration in rpm per second'), {
+      valText: s.smAcc + ' rpm/s', sub: '0 → ' + s.smRpm + ' rpm in ' + (s.smRpm / s.smAcc).toFixed(2) + ' s'
+    });
+    const sm = {
+      enOn: s.smEn, enLabel: s.smEn ? 'Motor ON' : 'Motor OFF',
+      enBg: s.smEn ? 'linear-gradient(135deg,#fb7185,#f97316)' : 'rgba(255,255,255,0.08)',
+      enBorder: s.smEn ? 'rgba(251,113,133,0.9)' : 'rgba(255,255,255,0.22)',
+      enColor: s.smEn ? '#04101f' : '#c4cdf0',
+      enClick: () => this.setState({ demo: false, smEn: !this.st().smEn, smLog: 'ST,EN,' + (this.st().smEn ? 0 : 1) }),
+      log: s.smLog, ticks: this._smTicks, rot: 'rotate(' + smAng.toFixed(1) + ' 110 110)',
+      tx: smTp[0].toFixed(1), ty: smTp[1].toFixed(1), tgtOp: s.smMode === 'goto' ? 1 : 0,
+      angText: smAng.toFixed(1) + '°', turns: Math.trunc(s.smPos / 360),
+      stepsText: Math.round(s.smPos / 360 * smMicroTotal), rpmText: (Math.abs(s.smVel) / 6).toFixed(0) + ' rpm',
+      dirText: smDir, dirColor: smDirColor, tgtText: s.smMode === 'goto' ? smTgtAng.toFixed(0) + '°' : '-',
+      moveVal: s.smMove, gotoVal: s.smGoto, sprVal: s.smSpr,
+      setMove: (e) => this.setState({ demo: false, smMove: e.target.value.replace(/[^0-9.]/g, '').slice(0, 7) }),
+      setGoto: (e) => this.setState({ demo: false, smGoto: e.target.value.replace(/[^0-9.\-]/g, '').slice(0, 7) }),
+      setSpr: (e) => this.smSet({ smSpr: e.target.value.replace(/[^0-9]/g, '').slice(0, 5) }),
+      moveCW: doMove(1), moveCCW: doMove(-1),
+      goClick: () => { const c = this.st(); if (!c.smEn) { return; } const a = this.num(c.smGoto, 0); this.setState({ demo: false, smMode: 'goto', smTgt: a, smLog: 'ST,GOTO,' + a }); },
+      zeroClick: () => this.setState({ demo: false, smPos: 0, smTgt: 0, smVel: 0, smMode: 'idle', smLog: 'ST,ZERO' }),
+      derived: smMicroTotal + ' microsteps per turn · ' + (360 / smMicroTotal).toFixed(4) + '° per step',
+      cfgText: this.cfgStr(s)
+    };
+
+    // settings page
+    const rateChips = [5, 10, 20].map((n) => {
+      const on = s.setRate === n;
+      return { label: n + ' Hz', on: on, click: () => set({ setRate: n }), bg: on ? 'linear-gradient(135deg,#a78bfa,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' };
+    });
+    const eolChips = [['LF (\\n)', 'LF'], ['CR+LF (\\r\\n)', 'CRLF']].map((q) => {
+      const on = s.setEol === q[1];
+      return { label: q[0], on: on, click: () => set({ setEol: q[1] }), bg: on ? 'linear-gradient(135deg,#a78bfa,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff' };
+    });
+    const tgl2 = (name, desc, on, click) => Object.assign(toggleOf(name, desc, on, click), { track: on ? '#a78bfa' : 'rgba(255,255,255,0.16)' });
+    const setToggles = [
+      tgl2('Vibrate on press', 'A short buzz when a control is pressed', s.setVib, () => set({ setVib: !this.st().setVib })),
+      tgl2('Keep screen on', 'Stop the phone sleeping while you drive', s.setAwake, () => set({ setAwake: !this.st().setAwake }))
+    ];
+    const refRows = [
+      { k: 'F,60  B,60', v: 'Drive forward or back, power 0-100' },
+      { k: 'L,60  R,60', v: 'Spin left or right' },
+      { k: 'J,40,-80', v: 'Joystick x and y, -100 to 100' },
+      { k: 'ACC,60 DEC,50', v: 'Drive acceleration and deceleration' },
+      { k: 'V3=1  V12=60', v: 'Switch (0/1) or slider (0-100) on a virtual pin' },
+      { k: 'S2=120', v: 'Servo 2 to 120 degrees' },
+      { k: 'ST,GOTO,90', v: 'Stepper to an absolute angle' },
+      { k: 'A1=23.4', v: 'ESP to app: analog pin value for a gauge' }
+    ];
+    const gearOn = s.tab === 'settings';
+
+    // user guide (Settings)
+    const GD = this._gd || (this._gd = this.guideData());
+    const gi = GD.findIndex((x) => x.id === s.guide);
+    const gt = gi >= 0 ? GD[gi] : null;
+    const GCOL = ['#22d3ee', '#a3e635', '#a78bfa', '#ff3d9a', '#fbbf24'];
+    const guideIndex = GD.map((x, i) => ({
+      num: i + 1, title: x.title, sub: x.sub, badgeBg: GCOL[i % GCOL.length], aria: 'Open guide topic: ' + x.title,
+      open: () => this.setState({ guide: x.id, copied: '', demo: false })
+    }));
+    const guideBlocks = gt ? gt.blocks.map((b, i) => this.guideBlock(gt.id, b, i)) : [];
+    const goGuide = (e, id) => {
+      const sc = (e && e.currentTarget && e.currentTarget.closest) ? e.currentTarget.closest('[data-guide-scroll]') : null;
+      if (sc) { sc.scrollTop = 0; }
+      this.setState({ guide: id, copied: '', demo: false });
+    };
+    const hasPrev = gi > 0, hasNext = gi >= 0 && gi < GD.length - 1;
+
+    // drive tuning: acceleration and deceleration ramps
+    const mkRamp = (id, key, color, aria) => {
+      const sl = this.mkSlider(id, s[key], 100, (v) => { const o = { demo: false }; o[key] = v; this.setState(o); }, aria, color);
+      return Object.assign(sl, { valText: s[key] + '%', secs: this.secsOf(s[key]).toFixed(1) });
+    };
+    const accSl = mkRamp('acc', 'acc', '#22d3ee', 'Acceleration');
+    const decSl = mkRamp('dec', 'dec', '#ff3d9a', 'Deceleration');
+    const presets = [['Soft', 30, 30], ['Normal', 60, 50], ['Sport', 85, 70], ['Instant', 100, 100]].map((q) => {
+      const on = s.acc === q[1] && s.dec === q[2];
+      return { label: q[0], on: on, bg: on ? 'linear-gradient(135deg,#22d3ee,#6366f1)' : 'rgba(255,255,255,0.08)', color: on ? '#04101f' : '#dbe3ff', click: () => set({ acc: q[1], dec: q[2] }) };
+    });
+    const rgap = s.tgt - speed;
+    const rampText = (s.tgt < 0.5 && speed < 1) ? 'STOPPED' : rgap > 0.8 ? 'ACCELERATING' : rgap < -0.8 ? 'DECELERATING' : 'CRUISING';
+    const rampColor = rampText === 'ACCELERATING' ? '#a3e635' : rampText === 'DECELERATING' ? '#fbbf24' : rampText === 'CRUISING' ? '#67e8f9' : '#9aa8d0';
+
+    return {
+      blobA: 'radial-gradient(circle,rgba(' + m.a + ',0.38),rgba(' + m.a + ',0) 68%)',
+      blobB: 'radial-gradient(circle,rgba(' + m.b + ',0.34),rgba(' + m.b + ',0) 68%)',
+      b1x: Math.round(14 * Math.sin(t / 37)), b1y: Math.round(12 * Math.cos(t / 41)),
+      b2x: Math.round(16 * Math.cos(t / 33)), b2y: Math.round(14 * Math.sin(t / 45)),
+      isButtons: s.tab === 'buttons', isJoy: s.tab === 'joystick', isDash: s.tab === 'dashboard', isSw: s.tab === 'switches', isServo: s.tab === 'servo', isRadar: s.tab === 'radar', isStepper: s.tab === 'stepper', isSettings: s.tab === 'settings',
+      nav: nav, sheet: s.sheet,
+      sm: sm, jogs: jogs, moveChips: moveChips, sprChips: sprChips, microChips: microChips, smToggles: smToggles, smSpeed: smSpeed, smAccel: smAccel,
+      rateChips: rateChips, eolChips: eolChips, setToggles: setToggles, refRows: refRows,
+      guideIndex: guideIndex, guideBlocks: guideBlocks, guideOpen: gi >= 0, guideClosed: gi < 0,
+      guideNum: gi >= 0 ? (gi + 1) + ' of ' + GD.length : '', guideTitle: gt ? gt.title : '', guideSub: gt ? gt.sub : '',
+      hasPrev: hasPrev, hasNext: hasNext, prevTitle: hasPrev ? GD[gi - 1].title : '', nextTitle: hasNext ? GD[gi + 1].title : '',
+      guidePrev: hasPrev ? ((e) => goGuide(e, GD[gi - 1].id)) : (() => { }), guideNext: hasNext ? ((e) => goGuide(e, GD[gi + 1].id)) : (() => { }),
+      guideBack: () => this.setState({ guide: '', copied: '', demo: false }),
+      rateText: 'Held commands repeat every ' + Math.round(1000 / s.setRate) + ' ms',
+      gearBg: gearOn ? 'linear-gradient(135deg,#a78bfa,#6366f1)' : 'rgba(255,255,255,0.08)',
+      gearBorder: gearOn ? 'rgba(167,139,250,0.9)' : 'rgba(255,255,255,0.16)',
+      gearColor: gearOn ? '#04101f' : '#eef2ff',
+      openSettings: () => this.setState(gearOn ? { tab: s.prevTab === 'settings' ? 'buttons' : s.prevTab, sheet: false, tune: false, demo: false } : { tab: 'settings', prevTab: s.tab, sheet: false, tune: false, demo: false, guide: '', copied: '' }),
+      tune: s.tune, acc: s.acc, dec: s.dec, accSl: accSl, decSl: decSl, presets: presets, rampText: rampText, rampColor: rampColor,
+      openTune: () => this.setState({ tune: true, sheet: false }),
+      closeTune: () => this.setState({ tune: false }),
+      txRamp: 'ACC,' + s.acc + '   DEC,' + s.dec,
+      toggleSheet: () => this.setState({ sheet: !s.sheet, tune: false }),
+      closeSheet: () => this.setState({ sheet: false }),
+      connIcon: s.mode === 'bt' ? BT : WF,
+      connName: s.connected ? cur.name : 'Not connected',
+      connDot: s.connected ? '#a3e635' : '#ff5470',
+      segs: segs, devRows: devRows,
+      connectLabel: s.connected ? 'Disconnect' : 'Connect to ' + cur.name,
+      connectBg: s.connected ? 'rgba(255,84,112,0.16)' : 'linear-gradient(135deg,#a3e635,#2dd4bf)',
+      connectColor: s.connected ? '#ff8a9d' : '#04101f',
+      connectClick: () => set({ connected: !s.connected, sheet: s.connected }),
+
+      rssiS: rssi, sigBars: sigBars, modeShort: s.mode === 'bt' ? 'BT' : 'WI-FI',
+      ping: lastPing, sparkPts: this.pts(s.p.map((v) => v * 2), 56, 2, 22),
+
+      speedPct: Math.round(speed), pwm: Math.round(speed * 2.55), cmdBtn: cmdBtn,
+      pad: pad, acts: acts, gears: gears,
+      gearInfo: s.gear + ' / 5 · ' + (s.gear * 20) + '% max' + (s.boost ? ' · boost' : ''),
+      dashes: dashes,
+      tilt: 'rotate(' + (held === 'L' ? -3 : held === 'R' ? 3 : 0) + ' 175 107)',
+      fwL: 'rotate(' + steer + ' 131 67)', fwR: 'rotate(' + steer + ' 219 67)',
+      beamOp: s.lights ? 0.9 : 0, lampOp: s.lights ? 1 : 0.25,
+      tailOp: held === 'B' ? 1 : (s.lights ? 0.7 : 0.3),
+      flameOp: (s.boost && moving) ? (0.6 + 0.35 * Math.sin(t * 1.7)).toFixed(2) : 0,
+      hornOp: s.horn ? 1 : 0,
+
+      cmdJoy: cmdJoy, reads: reads, motors: motors, joyTicks: joyTicks,
+      kx: kx.toFixed(1), ky: ky.toFixed(1), lx: (150 + kx).toFixed(1), ly: (150 + ky).toFixed(1),
+      knobGlow: Math.round(14 + jp * 36),
+      baseGlow: Math.round(24 + jp * 30),
+      knobTrans: s.jActive ? 'none' : 'transform 0.22s ease-out',
+      joyDown: (e) => { this._jd = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { } this.joyPoint(e); },
+      joyMove: (e) => { if (this._jd) { this.joyPoint(e); } },
+      joyUp: () => { this._jd = false; this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); },
+      joyKey: (e) => {
+        const k = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+        if (k) { e.preventDefault(); set({ jActive: true, jx: k[0], jy: k[1] }); }
+      },
+      joyKeyUp: (e) => { if (e.key && e.key.indexOf('Arrow') === 0) { this.setState({ jActive: false, jx: 0, jy: 0, demo: false }); } },
+
+      dashEdit: s.dashEdit,
+      dashToggle: () => set({ dashEdit: !s.dashEdit }),
+      dashEditLabel: s.dashEdit ? 'Done' : 'Edit',
+      dashEditBg: s.dashEdit ? 'linear-gradient(135deg,#a3e635,#2dd4bf)' : 'rgba(163,230,53,0.12)',
+      dashEditColor: s.dashEdit ? '#04101f' : '#d9f99d',
+      gauges: gauges, ed: ed, dPins: dPins, aPins: aPins, counts: counts, gSel: gSel,
+      edColor: GC[selG], edBg: 'rgba(' + GR[selG] + ',0.14)',
+      legendA: s.g[0].name || 'Gauge 1', legendB: s.g[1].name || 'Gauge 2', line2Op: s.dashCount >= 2 ? 1 : 0,
+      ptsA: ptsA, ptsB: ptsB,
+      areaA: 'M0,102 L' + ptsA.split(' ').join(' L') + ' L326,102 Z',
+      endAx: lastA[0], endAy: lastA[1],
+      uptime: uptime, pkts: (s.held || s.jActive) ? 24 : 4,
+
+      swEdit: s.swEdit,
+      swToggle: () => set({ swEdit: !s.swEdit }),
+      swEditLabel: s.swEdit ? 'Done' : 'Edit',
+      swEditBg: s.swEdit ? 'linear-gradient(135deg,#fbbf24,#fb923c)' : 'rgba(251,191,36,0.12)',
+      swEditColor: s.swEdit ? '#04101f' : '#fde68a',
+      swN: s.swN, slN: s.slN,
+      swMinus: () => set({ swN: clamp(this.st().swN - 1, 0, 8) }), swPlus: () => set({ swN: clamp(this.st().swN + 1, 0, 8) }),
+      slMinus: () => set({ slN: clamp(this.st().slN - 1, 0, 4) }), slPlus: () => set({ slN: clamp(this.st().slN + 1, 0, 4) }),
+      swCards: swCards, sliders: sliders, ed2: ed2, swSegs: swSegs, swLog: s.swLog,
+      onText: s.swN > 0 ? onCount + ' of ' + s.swN + ' ON' : 'No switches',
+      hasSwitches: s.swN > 0, hasSliders: s.slN > 0, swEmpty: s.swN === 0 && s.slN === 0,
+      allOff: () => set({ sw: [false, false, false, false, false, false, false, false], swLog: 'ALL V=0' }),
+
+      svN: s.svN, svRows: svRows, arm: arm, svLog: s.svLog,
+      svMinus: () => set({ svN: clamp(this.st().svN - 1, 1, 6) }), svPlus: () => set({ svN: clamp(this.st().svN + 1, 1, 6) }),
+      svCenter: () => set({ sv: [90, 90, 90, 90, 90, 90], svLog: 'HOME 90' }),
+      svRandom: () => set({ sv: [0, 1, 2, 3, 4, 5].map(() => 20 + Math.floor(Math.random() * 140)), svLog: 'POSE RND' }),
+
+      dots: dots, ringLabels: ringLabels, radarInfo: radarInfo, dirs: dirs,
+      wedge1: this.wedge(s.ra - 30, s.ra), wedge2: this.wedge(s.ra - 60, s.ra - 30), wedge3: this.wedge(s.ra - 90, s.ra - 60),
+      tipX: tip[0].toFixed(1), tipY: tip[1].toFixed(1),
+      rangeSegs: rangeSegs, rateSegs: rateSegs,
+      radarRun: s.rrun, runLabel: s.rrun ? 'Pause' : 'Run',
+      runToggle: () => set({ rrun: !s.rrun }),
+      frontLabel: dF < 45 ? 'OBSTACLE' : dF < 80 ? 'CAUTION' : 'CLEAR', frontColor: stCol(dF), frontBg: 'rgba(' + stRgb(dF) + ',0.14)'
+    };
+  }
+}
+</script>
+</body>
+</html>
