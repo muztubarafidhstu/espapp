@@ -1,0 +1,75 @@
+#######################################
+# Syntax Coloring Map For RafidEspApp
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+RafidEspApp	KEYWORD1
+RafidEspLink	KEYWORD1
+RafidEspStreamLink	KEYWORD1
+RafidEspBluetooth	KEYWORD1
+RafidEspBLE	KEYWORD1
+RafidEspWiFi	KEYWORD1
+RafidEspMotor	KEYWORD1
+RafidEspEvery	KEYWORD1
+RafidEspLineQueue	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+begin	KEYWORD2
+update	KEYWORD2
+handleLine	KEYWORD2
+onDrive	KEYWORD2
+onVirtual	KEYWORD2
+onServo	KEYWORD2
+onUnknown	KEYWORD2
+onTimeout	KEYWORD2
+onResume	KEYWORD2
+mapSwitch	KEYWORD2
+value	KEYWORD2
+setAccel	KEYWORD2
+setDecel	KEYWORD2
+enableRamp	KEYWORD2
+setFailsafeMs	KEYWORD2
+stopDrive	KEYWORD2
+driveLeft	KEYWORD2
+driveRight	KEYWORD2
+targetLeft	KEYWORD2
+targetRight	KEYWORD2
+accel	KEYWORD2
+decel	KEYWORD2
+connected	KEYWORD2
+commandAgeMs	KEYWORD2
+sendAnalog	KEYWORD2
+sendDigital	KEYWORD2
+sendRadar	KEYWORD2
+sendLine	KEYWORD2
+stepperBegin	KEYWORD2
+stepperConfig	KEYWORD2
+stepperGoto	KEYWORD2
+stepperMove	KEYWORD2
+stepperRun	KEYWORD2
+stepperStop	KEYWORD2
+stepperZero	KEYWORD2
+stepperEnable	KEYWORD2
+stepperPulseUs	KEYWORD2
+stepperTelemetry	KEYWORD2
+stepperAngle	KEYWORD2
+stepperBusy	KEYWORD2
+beginPwmDir	KEYWORD2
+set	KEYWORD2
+stop	KEYWORD2
+ready	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+RAFIDESPAPP_VERSION	LITERAL1
+RAFIDESPAPP_NUS_SERVICE	LITERAL1
+RAFIDESPAPP_NUS_RX	LITERAL1
+RAFIDESPAPP_NUS_TX	LITERAL1

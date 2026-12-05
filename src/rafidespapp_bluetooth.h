@@ -1,0 +1,39 @@
+/*
+  rafidespapp_bluetooth.h - Bluetooth Classic (serial port) link.
+
+  Works on the original ESP32 only (WROOM / WROVER). The S3, C3 and C6 chips have no
+  Bluetooth Classic: use rafidespapp_wifi.h or rafidespapp_ble.h there.
+
+      RafidEspBluetooth link("ESP32-CAR");     // the name the app shows in its device list
+*/
+#pragma once
+#include <BluetoothSerial.h>
+#include "rafidespapp_link.h"
+
+class RafidEspBluetooth : public RafidEspLink {
+ public:
+  explicit RafidEspBluetooth(const char* deviceName = "ESP32-CAR") : name_(deviceName) {}
+
+  bool begin() override { return bt_.begin(name_); }
+
+  bool readLine(char* out, size_t max) override {
+    int guard = 128;                                          // bytes per call
+    while (guard-- > 0 && bt_.available()) q_.feedChar((char)bt_.read());
+    return q_.pop(out, max);
+  }
+
+  void sendLine(const char* line) override {
+    if (!bt_.hasClient()) return;
+    bt_.print(line);
+    bt_.print('\n');
+  }
+
+  bool connected() override { return bt_.hasClient(); }
+
+  BluetoothSerial& serial() { return bt_; }                   // advanced: pairing PIN, etc.
+
+ private:
+  BluetoothSerial bt_;
+  RafidEspLineQueue q_;
+  const char* name_;
+};
