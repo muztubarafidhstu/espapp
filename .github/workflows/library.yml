@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        core: ["2.0.17", "latest"]
+        core: ["2.0.17", "3.3.13", "latest"]
         board: [esp32, esp32s3, esp32c3]
         include:
           - board: esp32
@@ -89,13 +89,16 @@ jobs:
           enable-warnings-report: true
           cli-compile-flags: |
             - --warnings="default"
-      - name: Show the core's BLE library (to debug a missing header)
-        if: failure()
+      - name: Keep the core's BLE library sources (to port the BLE link to new cores)
+        if: failure() && matrix.board == 'esp32'
         run: |
-          curl -s https://espressif.github.io/arduino-esp32/package_esp32_index.json | python3 -c "import json,sys; print('esp32 core versions:', [p['version'] for p in json.load(sys.stdin)['packages'][0]['platforms']][:15])"
-          B=$(ls -d ~/.arduino15/packages/esp32/hardware/esp32/*/libraries/BLE/src)
-          ls -R "$B" | head -80
-          sed -n 1,200p "$B/BLE.h"
+          B=$(ls -d ~/.arduino15/packages/esp32/hardware/esp32/*/libraries/BLE)
+          tar czf ble-src.tgz -C "$(dirname "$B")" BLE
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.board == 'esp32'
+        with:
+          name: ble-src-${{ matrix.core }}
+          path: ble-src.tgz
 
   zip:
     name: Library zip for Add .ZIP Library
