@@ -89,16 +89,14 @@ jobs:
           enable-warnings-report: true
           cli-compile-flags: |
             - --warnings="default"
-      - name: Keep the core's BLE library sources (to port the BLE link to new cores)
+      - name: Print the core's BLE headers (to port the BLE link to new cores)
         if: failure() && matrix.board == 'esp32'
         run: |
-          B=$(ls -d ~/.arduino15/packages/esp32/hardware/esp32/*/libraries/BLE)
-          tar czf ble-src.tgz -C "$(dirname "$B")" BLE
-      - uses: actions/upload-artifact@v4
-        if: failure() && matrix.board == 'esp32'
-        with:
-          name: ble-src-${{ matrix.core }}
-          path: ble-src.tgz
+          B=$(ls -d ~/.arduino15/packages/esp32/hardware/esp32/*/libraries/BLE/src)
+          for f in stream/BLEStream.h server/BLEServer.h gatt/BLEService.h gatt/BLECharacteristic.h advertising/BLEAdvertising.h; do
+            echo "===== $f"; grep -v '^\s*\*\|^\s*/\*\*\|^\s*//' "$B/$f" | grep -v '^\s*$'
+          done
+          ls "$B/../examples" | head -60
 
   zip:
     name: Library zip for Add .ZIP Library
